@@ -67,7 +67,7 @@ export default function Land() {
             <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>{docked ? greet(false) : null}</div>
             <nav aria-label="أقسام الصفحة" style={{ display: "flex", gap: 18, fontSize: 14, alignItems: "center" }}>
               {[["#how", "كيف يعمل"], ["#feat", "ما فيه"], ["#limits", "الحدود"]].map((x) => <a key={x[0]} href={x[0]} className="hide-sm" style={{ color: "var(--mut)", textDecoration: "none" }}>{x[1]}</a>)}
-              <a href="#app" style={{ color: "var(--paper)", background: "var(--ink)", padding: "8px 16px", borderRadius: 99, textDecoration: "none", fontWeight: 600, whiteSpace: "nowrap" }}>افتح التطبيق</a>
+              <a href="#app" style={{ color: "var(--paper)", background: "var(--ink)", padding: "12px 18px", borderRadius: 99, textDecoration: "none", fontWeight: 600, whiteSpace: "nowrap" }}>افتح التطبيق</a>
             </nav>
           </div>
         </header>

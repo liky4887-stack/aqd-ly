@@ -71,6 +71,11 @@ const upcoming = () => {
   }
   return out.sort((p, q) => (p.due < q.due ? -1 : 1)).slice(0, 6);
 };
+function FirstRun({ k, title, steps }: { k: string; title: string; steps: string[] }) {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(k) !== "1"; } catch { return true; } });
+  if (!on) return null;
+  return <section id="firstrun" aria-label="البداية السريعة" className="noprint mb-4 rounded-3xl border border-[var(--border)] bg-muted p-5"><div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2><button id="fr-close" type="button" onClick={() => { try { localStorage.setItem(k, "1"); } catch {} setOn(false); }} className="h-11 flex-none rounded-full px-4 text-sm font-medium underline">فهمت، أخفِ</button></div><ol className="mt-3 grid gap-2.5 text-sm leading-[1.9]">{steps.map((t, i) => <li key={i} className="flex gap-3"><b className="grid h-7 w-7 flex-none place-items-center rounded-full bg-card">{i + 1}</b><span>{t}</span></li>)}</ol></section>;
+}
 function HomeView({ parsed }: { parsed: C.Contract | null }) {
   const [paste, setPaste] = useState(""), [err, setErr] = useState("");
   const [hv, setHv] = useState(0), h = (hv, C.getHist()), done = h.filter((x) => x.done).length, up = upcoming();
@@ -301,7 +306,7 @@ export default function App() {
   if (landing) return <MotionConfig reducedMotion="user"><style>{FONT_CSS}{FONT_CSS2}</style><><Intro /><Land /></></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
-      <style>{STYLE}{FONT_CSS}{FONT_CSS2}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}}"}</style>
+      <style>{STYLE}{FONT_CSS}{FONT_CSS2}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}*{box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important}button,.noprint,.cb-dock{display:none!important}body:not(.print-ho) #upcoming{display:none!important}}"}</style>
       <div dir="rtl" lang="ar" className={`fy-root min-h-screen ${dark ? "fy-dark" : ""}`} style={{ ["--fy-a" as any]: accent }}>
         <div className="cb-mesh" aria-hidden="true"><i /><i /><i /></div>
         <div className="relative mx-auto flex w-full max-w-[100rem] flex-col">
@@ -314,7 +319,7 @@ export default function App() {
           <main className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pe-7 lg:ps-[104px] lg:pb-10">
             {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#app" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
             <AnimatePresence mode="wait">
-              {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
+              {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <><FirstRun k="aqd-fr" title="ثلاث خطوات للبدء" steps={["اكتب بيانات العقد: المؤجر والمستأجر والعقار والأجرة والمدة.", "وقّع كمؤجر، ثم أرسل الرابط للمستأجر ليوقّع من هاتفه.", "أي تعديل بعد التوقيع يُكشف فوراً عند فتح الرابط، دون خادم ودون حساب."]} /><HomeView key="h" parsed={parsed} /></>}
             </AnimatePresence>
             <footer className="mt-8 border-t border-[var(--cb-line)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
               <p>عقد نموذج أولي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>

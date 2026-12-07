@@ -1,7 +1,7 @@
 export const CB_CSS = `
 .fy-root{--fy-a:#d9553f;--background:#f3ece0;--card:#fffaf0;--muted:rgba(31,27,22,.06);--foreground:#1f1b16;--muted-foreground:#5e5448;--border:rgba(31,27,22,.16);
   --cb-ink:#1f1b16;--cb-bg:#f3ece0;--cb-pane:#fffaf0;--cb-pane2:#fffaf0;--cb-pane3:#fff;--cb-rim:rgba(31,27,22,.9);--cb-rule:rgba(31,27,22,.06);
-  --cb-line:rgba(31,27,22,.14);--cb-line2:rgba(31,27,22,.62);--cb-pill:#d9553f;--cb-onpill:#1f1b16;--cb-dock:#1f1b16;--cb-ondock:#f3ece0;
+  --cb-line:rgba(31,27,22,.14);--cb-line2:rgba(31,27,22,.62);--cb-pill:#e86d55;--cb-onpill:#1f1b16;--cb-dock:#1f1b16;--cb-ondock:#f3ece0;
   --cb-mint:#e7d9bd;--cb-sky:#fffaf0;--cb-lemon:#ffcf5a;--cb-coral:#d9553f;
   --cb-ocean:#1f1b16;--cb-ma:transparent;--cb-mb:transparent;--cb-mc:transparent;
   --cb-shadow:-4px 5px 0 #1f1b16;--cb-pop:-6px 8px 0 #1f1b16;
