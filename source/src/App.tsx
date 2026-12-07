@@ -1,6 +1,7 @@
+import { WM } from "./wm";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon } from "./icons";
 import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_P4, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
 type View = "home" | "new" | "settings";
@@ -17,7 +18,7 @@ function Logo({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-const Wordmark = ({ size = 30 }: { size?: number }) => <span className="fy-wm" style={{ fontSize: size }}>عقد</span>;
+const Wordmark = WM;
 const scrollTop = () => window.scrollTo(0, 0);
 const copy = (t: string) => navigator.clipboard?.writeText(t).catch(() => {});
 /* ---------------- shell ---------------- */
@@ -243,7 +244,7 @@ export default function App() {
             </AnimatePresence>
             <footer className="mt-8 border-t border-[var(--cb-line)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
               <p>عقد نموذج تجريبي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
-              <p>التصميم مبني على قطعة مجانية «Sales Analytics Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
+              <p>التصميم مبني على قطعة مجانية «Sales Analytics Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
             </footer>
           </main>
         </div>
