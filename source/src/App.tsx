@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAl
 import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_P4, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
 import Land from "./Land";
+import Intro from "./Intro";
 import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -256,7 +257,7 @@ export default function App() {
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
   const stats = { total: C.getHist().length };
   const demo = false;
-  if (landing) return <MotionConfig reducedMotion="user"><style>{FONT_CSS}{FONT_CSS2}</style><Land /></MotionConfig>;
+  if (landing) return <MotionConfig reducedMotion="user"><style>{FONT_CSS}{FONT_CSS2}</style><><Intro /><Land /></></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
       <style>{STYLE}{FONT_CSS}{FONT_CSS2}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}}"}</style>
