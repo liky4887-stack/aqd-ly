@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } f
 import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon, Download, Share2, Upload } from "./icons";
 import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_P4, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
+import Land from "./Land";
 import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -222,30 +223,6 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
 const ACCENTS = [["#2a6f9a", "أزرق"], ["#2f6b4f", "أخضر"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
 
 
-const LAND = {
-  title: "عقد إيجار لا يتغير بعد التوقيع",
-  sub: "اكتب عقد الإيجار من نموذج بسيط، ووقّعه أنت والمستأجر من الهاتف، وأي تعديل على النص بعد ذلك يظهر فوراً لكل من يفتح الرابط. بدون حساب وبدون خادم.",
-  problem: "عقد الإيجار يُكتب على ورقة أو في رسالة، وبعد التوقيع يصعب على أي طرف أن يثبت أن النص الذي بين يديه هو نفسه الذي وُقّع. صفحة تُستبدل أو بند يُعدَّل، ولا شيء يكشف ذلك.",
-  steps: [["اكتب العقد", "تملأ نموذجاً: الأطراف، العقار، المدة، الأجرة، وبنوداً قياسية تختار منها."], ["وقّع وأرسل الرابط", "يوقّع المؤجر بمفتاح ينشئه المتصفح ولا يغادر الجهاز، ثم يرسل الرابط للمستأجر ليراجع ويوقّع."], ["تحقّق في أي وقت", "أي شخص يفتح الرابط أو يمسح رمز QR يرى إن كان العقد سليماً أم عُدّل بعد التوقيع."]],
-  limits: ["لا يتحقق من هوية الطرفين. الأسماء وأرقام الهوية يكتبها الموقّع بنفسه.", "ليس تسجيلاً رسمياً ولا توثيقاً لدى جهة، وصلاحيته القانونية في ليبيا لم نتحقق منها.", "نموذج أولي يعمل فعلاً، وليس له مستخدمون حتى الآن.", "لا يُرسل شيء إلى أي خادم. العقد كله داخل الرابط وفي متصفحك."],
-};
-function Landing({ dark, setDark }: { dark: boolean; setDark: (b: boolean) => void }) {
-  return (
-    <motion.div key="landing" variants={viewV} initial="hidden" animate="show" exit="exit">
-      <ViewHead id="h-land" title={LAND.title} sub={LAND.sub}>
-        <Magnetic onClick={() => (location.hash = "#app")} className="fy-primary"><FileSignature className="h-5 w-5" />افتح التطبيق</Magnetic>
-      </ViewHead>
-      <div className="grid gap-3 sm:gap-4">
-        <Card><CardTitle>المشكلة</CardTitle><p className="mt-3 max-w-[60ch] leading-[1.95] text-muted-foreground">{LAND.problem}</p></Card>
-        <div><h2 className="mb-3 px-1 text-[18px] font-medium">كيف يعمل، في ثلاث خطوات</h2>
-          <ol className="grid gap-3 sm:gap-4 md:grid-cols-3">{LAND.steps.map((x, i) => <li key={i}><Card className="h-full"><span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--fy-soft)] font-bold text-[var(--fy-text)]">{i + 1}</span><h3 className="mt-3 text-[17px] font-semibold">{x[0]}</h3><p className="mt-1.5 leading-[1.9] text-muted-foreground">{x[1]}</p></Card></li>)}</ol></div>
-        <Card><CardTitle>حدود صريحة</CardTitle><ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground">{LAND.limits.map((x) => <li key={x}>{x}</li>)}</ul></Card>
-        <div className="flex flex-wrap items-center gap-3 py-2"><Magnetic onClick={() => (location.hash = "#new")} className="fy-primary"><FilePlus2 className="h-5 w-5" />عقد جديد</Magnetic><a href="#app" className="fy-ghost fy-focus inline-flex h-12 items-center rounded-full px-6 font-medium">افتح التطبيق</a></div>
-      </div>
-    </motion.div>
-  );
-}
-
 export default function App() {
   const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#2a6f9a");
   const [, tick] = useState(0);
@@ -257,6 +234,7 @@ export default function App() {
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
   const stats = { total: C.getHist().length };
   const demo = false;
+  if (landing) return <MotionConfig reducedMotion="user"><style>{FONT_CSS}{FONT_CSS2}</style><Land /></MotionConfig>;
   return (
     <MotionConfig reducedMotion="user">
       <style>{STYLE}{FONT_CSS}{FONT_CSS2}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}}"}</style>
@@ -272,7 +250,7 @@ export default function App() {
           <main className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pe-7 lg:ps-[104px] lg:pb-10">
             {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#app" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
             <AnimatePresence mode="wait">
-              {landing ? <Landing key="l" dark={dark} setDark={setDark} /> : parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
+              {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
             </AnimatePresence>
             <footer className="mt-8 border-t border-[var(--cb-line)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
               <p>عقد نموذج أولي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
