@@ -46,7 +46,7 @@ function TopTabs({ view, go }: { view: View; go: (v: View) => void }) {
 
 function StatCard({ title, value, note, hero, icon: Icon, tone }: { title: string; value: number; note: string; hero?: boolean; icon: LucideIcon; tone?: string }) {
   return (
-    <motion.article variants={cardV} whileHover={{ y: -4, transition: { duration: 0.45, ease: E_OUT } }} className={`cb-tile relative min-w-0 p-[18px] sm:p-5 ${hero ? "t-ocean" : tone || "t-mint"} ${tone === "t-lemon" ? "col-span-2 xl:col-span-1" : ""}`}>
+    <motion.article variants={cardV} whileHover={{ y: -2, transition: { duration: 0.2, ease: E_OUT } }} className={`cb-tile relative min-w-0 p-[18px] sm:p-5 ${hero ? "t-ocean" : tone || "t-mint"} ${tone === "t-lemon" ? "col-span-2 xl:col-span-1" : ""}`}>
       <div className="flex items-start justify-between gap-2"><h2 className="text-[15px] font-semibold leading-[1.6]">{title}</h2>
         <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white/20 shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]"><Icon className="h-[17px] w-[17px]" strokeWidth={1.9} /></span></div>
       <p className="mt-3 text-[42px] font-bold leading-none tracking-[-0.03em]"><CountUp value={value} /></p>
