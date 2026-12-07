@@ -61,9 +61,19 @@ const inp = "fy-focus h-12 w-full min-w-0 rounded-2xl bg-muted px-4 text-start";
 function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block text-sm font-medium text-muted-foreground">{label}<div className="mt-1.5 text-foreground">{children}</div></label>; }
 
 /* ---- home ---- */
+const upcoming = () => {
+  const out: { no: string; due: string; amt: string; who: string; late: boolean }[] = [], td = C.today();
+  for (const x of C.getHist()) {
+    if (!x.done) continue; const c = C.parse(x.hash); if (!c) continue; const a = c.arr; let paid: Record<number, string> = {};
+    try { paid = JSON.parse(localStorage.getItem("aqd-paid-" + a[1]) || "{}"); } catch {}
+    const per = C.FREQ[Number(a[11])][1], n = Math.min(Math.ceil(Number(a[12]) / per), 60);
+    for (let i = 0; i < n; i++) { if (paid[i]) continue; const due = C.addMonths(a[13], i * per); out.push({ no: a[1], due, amt: a[10], who: a[5], late: due < td }); break; }
+  }
+  return out.sort((p, q) => (p.due < q.due ? -1 : 1)).slice(0, 6);
+};
 function HomeView({ parsed }: { parsed: C.Contract | null }) {
   const [paste, setPaste] = useState(""), [err, setErr] = useState("");
-  const h = C.getHist(), done = h.filter((x) => x.done).length;
+  const [hv, setHv] = useState(0), h = (hv, C.getHist()), done = h.filter((x) => x.done).length, up = upcoming();
   const open = (t: string) => { const i = t.indexOf("#c="), s = i >= 0 ? t.slice(i + 1) : t.replace(/^#/, ""); if (!C.parse(s)) { setErr("هذا ليس رابط عقد صالحاً."); return; } setErr(""); location.hash = s; };
   return (
     <motion.div key="home" variants={viewV} initial="hidden" animate="show" exit="exit">
@@ -76,6 +86,8 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
           <StatCard tone="t-sky" title="موقّعة من الطرفين" value={done} note="مكتملة التوقيع" icon={ShieldCheck} />
           <StatCard tone="t-lemon" title="بانتظار المستأجر" value={h.length - done} note="موقّعة من المؤجر فقط" icon={PenLine} />
         </div>
+        {up.length ? <Card id="upcoming"><CardTitle>الدفعات القادمة</CardTitle><p className="mt-1 text-sm text-muted-foreground">أول دفعة غير مسجّلة في كل عقد مكتمل التوقيع. من تسجيلك على هذا الجهاز فقط.</p>
+          <ul className="mt-3 grid gap-2">{up.map((u) => <li key={u.no}><a href={"#" + (C.getHist().find((x) => x.no === u.no)?.hash || "")} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3"><span className="min-w-0"><b className="block">{u.no} · {u.who}</b><small className="text-[var(--fy-faint)]">{u.due}</small></span><span className="flex flex-none items-center gap-2"><b className="tabular-nums">{C.num(u.amt)} د.ل</b>{u.late ? <span className="rounded-full bg-[var(--fy-rose-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--fy-rose)]">متأخرة</span> : null}</span></a></li>)}</ul></Card> : null}
         <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
           <Card><CardTitle>افتح عقداً موجوداً</CardTitle>
             <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); open(paste.trim()); }}>
@@ -86,7 +98,7 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
             {err ? <p id="home-err" role="alert" className="mt-3 rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{err}</p> : null}
           </Card>
           <Card><CardTitle>عقودك على هذا الجهاز</CardTitle>
-            {h.length ? <ul className="mt-3 grid gap-2">{h.map((x) => <li key={x.no}><a href={"#" + x.hash} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="min-w-0"><b className="block">{x.no}</b><small className="block truncate text-[var(--fy-faint)]">{x.l} ← {x.t}</small></span><span className={`flex-none rounded-full px-3 py-1 text-xs font-medium ${x.done ? "bg-[var(--fy-soft)] text-[var(--fy-text)]" : "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]"}`}>{x.done ? "موقّع من الطرفين" : "بانتظار المستأجر"}</span></a></li>)}</ul> : <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد عقود على هذا الجهاز بعد. اضغط «عقد جديد»، واكتب الأطراف والعقار والأجرة، وسيظهر عقدك هنا بعد أن توقّعه.</p>}
+            {h.length ? <ul className="mt-3 grid gap-2">{h.map((x) => <li key={x.no}><a href={"#" + x.hash} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="min-w-0"><b className="block">{x.no}</b><small className="block truncate text-[var(--fy-faint)]">{x.l} ← {x.t}</small></span><span className={`flex-none rounded-full px-3 py-1 text-xs font-medium ${x.done ? "bg-[var(--fy-soft)] text-[var(--fy-text)]" : "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]"}`}>{x.done ? "موقّع من الطرفين" : "بانتظار المستأجر"}</span></a><button type="button" className="fy-focus mt-1 px-2 text-xs text-[var(--fy-faint)] underline" onClick={() => { if (confirm("حذف " + x.no + " من هذا الجهاز؟ العقد نفسه لا يتأثر إن كان لديك رابطه.")) { try { localStorage.setItem("aqd-hist", JSON.stringify(C.getHist().filter((y) => y.no !== x.no))); } catch {} setHv((v) => v + 1); } }}>حذف من هذا الجهاز</button></li>)}</ul> : <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد عقود على هذا الجهاز بعد. اضغط «عقد جديد»، واكتب الأطراف والعقار والأجرة، وسيظهر عقدك هنا بعد أن توقّعه.</p>}
           </Card>
         </div>
         <Card><CardTitle>كيف يعمل؟</CardTitle>
@@ -166,6 +178,12 @@ function PayTracker({ o }: { o: C.Contract }) {
   const rows = Array.from({ length: n }, (_, i) => ({ i, due: C.addMonths(a[13], i * per) }));
   const cnt = Object.keys(paid).length, nextRow = rows.find((r) => !paid[r.i]);
   const receipt = (i: number, due: string) => { const t = ["إيصال دفعة إيجار", "عقد رقم " + a[1], "المؤجر: " + a[3], "المستأجر: " + a[5], "الدفعة " + (i + 1) + " من " + n + " (استحقاق " + due + ")", "المبلغ: " + C.num(rent) + " د.ل", "تاريخ التسجيل: " + paid[i], "", "ملاحظة: سجل شخصي على هذا الجهاز، وليس إيصالاً موقّعاً."].join("\n"); return waUrl(t); };
+  const ics = () => {
+    const pad = (d: string) => d.replace(/-/g, ""), nx = (d: string) => pad(new Date(new Date(d + "T00:00:00Z").getTime() + 864e5).toISOString().slice(0, 10));
+    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//aqd//AR", "CALSCALE:GREGORIAN"];
+    rows.forEach((r) => L.push("BEGIN:VEVENT", "UID:" + a[1] + "-" + r.i + "@aqd", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART;VALUE=DATE:" + pad(r.due), "DTEND;VALUE=DATE:" + nx(r.due), "SUMMARY:" + "دفعة إيجار " + (r.i + 1) + " - " + C.num(rent) + " د.ل", "DESCRIPTION:عقد " + a[1], "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P2D", "DESCRIPTION:دفعة إيجار بعد يومين", "END:VALARM", "END:VEVENT"));
+    L.push("END:VCALENDAR"); const u = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" })); const e = document.createElement("a"); e.href = u; e.download = "aqd-" + a[1] + "-payments.ics"; document.body.appendChild(e); e.click(); e.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000);
+  };
   return <Card className="print:hidden">
     <h3 className="font-display text-[20px] font-bold">متابعة الدفعات</h3>
     <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">علّم كل دفعة عند دفعها. التسجيل شخصي ويُحفظ على هذا الجهاز فقط، ولا يغيّر العقد ولا يرسل شيئاً.</p>
@@ -175,6 +193,7 @@ function PayTracker({ o }: { o: C.Contract }) {
       <label htmlFor={"pay" + r.i} className="flex-1 text-[15px]">{r.i + 1} · {r.due} · {C.num(rent)} د.ل{paid[r.i] ? <span className="block text-xs text-muted-foreground">سُجّلت في {paid[r.i]}</span> : null}</label>
       {paid[r.i] ? <a href={receipt(r.i, r.due)} target="_blank" rel="noopener noreferrer" className="fy-chip fy-focus rounded-full px-3 py-1 text-xs">إرسال ملخص</a> : null}
     </li>)}</ul>
+    <button id="ics" type="button" onClick={ics} className="fy-ghost fy-focus mt-3 h-11 w-full rounded-full font-medium">إضافة مواعيد الدفعات إلى التقويم (ملف ICS)</button>
   </Card>;
 }
 function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
@@ -243,14 +262,14 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
     </motion.div>
   );
 }
-const ACCENTS = [["#2a6f9a", "أزرق"], ["#2f6b4f", "أخضر"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
+const ACCENTS = [["#d9553f", "مرجاني"], ["#2f6b4f", "أخضر"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
 
 
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#2a6f9a");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#d9553f");
   const [, tick] = useState(0);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
-  useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#0c1216" : "#e6ecef"; }, [dark, accent]);
+  useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#19150f" : "#f3ece0"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("c=") ? C.parse(hash) : null), [hash]);
   const landing = hash === "";
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
