@@ -170,9 +170,9 @@ function NewView() {
 
 /* ---- contract ---- */
 function Stamp({ role, name, ok, fp, present }: { role: string; name: string; ok: boolean | null; fp: string; present: boolean }) {
-  const cls = !present ? "border-dashed border-[#a06e1e]/50 text-[#7c5a1c]" : ok ? "border-[#1f7a4d] bg-[#1f7a4d]/10 text-[#1f5d3d]" : "border-[#b42318] bg-[#b42318]/10 text-[#8a1b12]";
+  const cls = !present ? "border-dashed border-[#92734d]/50 text-[#775c3c]" : ok ? "border-[#856643] bg-[#856643]/10 text-[#674f35]" : "border-[#74593b] bg-[#74593b]/10 text-[#58442e]";
   return <motion.div initial={present ? { scale: 1.25, rotate: -6, opacity: 0 } : false} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", bounce: 0.3, duration: 0.7 }} className={`flex min-h-[124px] flex-col items-center justify-center gap-0.5 rounded-[18px] border-2 p-2.5 text-center text-[13px] ${cls}`}>
-    <span>{role}</span>{present ? <><b className="text-[17px] text-[#2b2110]" style={{ fontFamily: "Amiri, Plex, serif" }}>{name}</b><span>{ok ? "توقيع سليم" : "توقيع غير صالح"}</span><code dir="ltr" className="break-all text-[11px]">{fp}</code></> : <b className="text-[#2b2110]">بانتظار التوقيع</b>}
+    <span>{role}</span>{present ? <><b className="text-[17px] text-[#2b2117]" style={{ fontFamily: "Amiri, Plex, serif" }}>{name}</b><span>{ok ? "توقيع سليم" : "توقيع غير صالح"}</span><code dir="ltr" className="break-all text-[11px]">{fp}</code></> : <b className="text-[#2b2117]">بانتظار التوقيع</b>}
   </motion.div>;
 }
 const HIJ = (iso: string) => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T12:00:00Z")); } catch { return ""; } };
@@ -231,23 +231,23 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
   const cls: any = { ok: "bg-[var(--fy-soft)] text-[var(--fy-text)]", warn: "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]", bad: "bg-[var(--fy-rose-bg)] text-[var(--fy-rose)]" };
   const hash = C.toHash(o), link = C.baseUrl() + "#" + hash;
   let qr = ""; try { qr = C.qrDataUrl(link, 3); } catch {}
-  const kvs = (rows: [string, string][]) => <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[16px]">{rows.map((x) => <div key={x[0]} className="contents"><dt className="text-[#7c5a1c]">{x[0]}</dt><dd className="break-words font-semibold">{x[1]}</dd></div>)}</dl>;
-  const sec = (t: string, ch: ReactNode) => <div className="mt-5"><h3 className="mb-2 border-b border-[#a06e1e]/30 pb-1 font-display text-[18px] font-bold text-[#8a5f16]">{t}</h3>{ch}</div>;
+  const kvs = (rows: [string, string][]) => <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[16px]">{rows.map((x) => <div key={x[0]} className="contents"><dt className="text-[#775c3c]">{x[0]}</dt><dd className="break-words font-semibold">{x[1]}</dd></div>)}</dl>;
+  const sec = (t: string, ch: ReactNode) => <div className="mt-5"><h3 className="mb-2 border-b border-[#92734d]/30 pb-1 font-display text-[18px] font-bold text-[#806240]">{t}</h3>{ch}</div>;
   return (
     <motion.div key="c" variants={viewV} initial="hidden" animate="show">
       <motion.div variants={cardV} id="status" className={`mb-3 flex items-center gap-3 rounded-[20px] px-5 py-4 font-semibold leading-[1.7] ${cls[st[0]]}`}>{bad ? <ShieldAlert className="h-6 w-6 flex-none" /> : <ShieldCheck className="h-6 w-6 flex-none" />}<span>{st[1]}</span></motion.div>
       <Card className="!p-3 sm:!p-4">
-        <div id="paper" className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#fbf4e2] via-[#f3e3bd] to-[#ead29c] p-5 text-[#2b2110] shadow-[var(--fy-shadow)] sm:p-8" style={{ fontFamily: "Amiri, Plex, serif" }}>
-          <div className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#a06e1e]/50" />
+        <div id="paper" className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#fcf3e8] via-[#f4e2ca] to-[#e8d1b2] p-5 text-[#2b2117] shadow-[var(--fy-shadow)] sm:p-8" style={{ fontFamily: "Amiri, Plex, serif" }}>
+          <div className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#92734d]/50" />
           <div className="relative">
-            <div className="text-center"><p className="text-[13px] text-[#7c5a1c]">عقد رقم {a[1]}{demo ? " (نموذج تجريبي)" : ""}</p><h2 className="font-display text-[36px] font-bold leading-[1.5]">عقد إيجار</h2><p className="text-[13px] text-[#7c5a1c]">حُرّر بتاريخ {a[2]}{HIJ(a[2]) ? " (" + HIJ(a[2]) + ")" : ""}</p></div>
+            <div className="text-center"><p className="text-[13px] text-[#775c3c]">عقد رقم {a[1]}{demo ? " (نموذج تجريبي)" : ""}</p><h2 className="font-display text-[36px] font-bold leading-[1.5]">عقد إيجار</h2><p className="text-[13px] text-[#775c3c]">حُرّر بتاريخ {a[2]}{HIJ(a[2]) ? " (" + HIJ(a[2]) + ")" : ""}</p></div>
             {sec("أولاً: الطرفان", kvs([["المؤجر", a[3] + (a[4] ? ` (هوية: ${a[4]})` : "")], ["المستأجر", a[5] + (a[6] ? ` (هوية: ${a[6]})` : "")]]))}
             {sec("ثانياً: المأجور", kvs([["النوع", a[7]], ["المدينة", a[8]], ["الوصف", a[9]]]))}
             {sec("ثالثاً: المدة والأجرة", kvs([["المدة", `${months} شهراً، من ${a[13]} إلى ${C.addMonths(a[13], months)}`], ["الدفعة", `${C.num(rent)} د.ل (${C.FREQ[Number(a[11])][0]})`], ["إجمالي الأجرة", `${C.num(rent * n)} د.ل`], ["التأمين", Number(a[14]) > 0 ? C.num(a[14]) + " د.ل" : "لا يوجد"], ["طريقة الدفع", C.PAY[Number(a[16])]]]))}
-            {sec("رابعاً: جدول الدفعات", <table className="w-full text-[15px]"><thead><tr className="text-[#7c5a1c]"><th className="py-1 text-start">#</th><th className="text-start">الاستحقاق</th><th className="text-start">المبلغ (د.ل)</th></tr></thead><tbody>{Array.from({ length: Math.min(n, 60) }, (_, i) => <tr key={i} className="border-t border-[#a06e1e]/25"><td className="py-1">{i + 1}</td><td dir="ltr" className="text-start">{C.addMonths(a[13], i * per)}</td><td dir="ltr" className="text-start">{C.num(rent)}</td></tr>)}</tbody></table>)}
+            {sec("رابعاً: جدول الدفعات", <table className="w-full text-[15px]"><thead><tr className="text-[#775c3c]"><th className="py-1 text-start">#</th><th className="text-start">الاستحقاق</th><th className="text-start">المبلغ (د.ل)</th></tr></thead><tbody>{Array.from({ length: Math.min(n, 60) }, (_, i) => <tr key={i} className="border-t border-[#92734d]/25"><td className="py-1">{i + 1}</td><td dir="ltr" className="text-start">{C.addMonths(a[13], i * per)}</td><td dir="ltr" className="text-start">{C.num(rent)}</td></tr>)}</tbody></table>)}
             {sec("خامساً: البنود", <ol className="list-decimal space-y-1 ps-6 text-[16px] leading-[1.9]">{a[17].map((id: number) => { const c = C.CLAUSES.find((x) => x[0] === id); return c ? <li key={id}>{c[1]}</li> : null; })}<li>يُخطر الطرف الراغب في الإنهاء أو عدم التجديد الطرف الآخر كتابةً قبل {a[15]} يوماً.</li>{a[18] ? <li>{a[18]}</li> : null}</ol>)}
             <div className="mt-6 grid grid-cols-2 gap-3"><Stamp role="المؤجر" name={a[3]} ok={r.l} fp={r.fpL} present /><Stamp role="المستأجر" name={a[5]} ok={r.t} fp={r.fpT} present={!!o.sigT} /></div>
-            <div className="mt-5 text-center">{qr ? <div id="qr" className="mx-auto w-fit rounded-2xl bg-white p-2"><img src={qr} alt="رمز QR للعقد" className="h-[236px] w-[236px]" /></div> : <p className="text-sm">الرابط أطول من أن يُحوَّل إلى QR</p>}<p className="mt-2 text-[13px] text-[#7c5a1c]">امسح للتحقق من العقد والتوقيعين</p></div>
+            <div className="mt-5 text-center">{qr ? <div id="qr" className="mx-auto w-fit rounded-2xl bg-white p-2"><img src={qr} alt="رمز QR للعقد" className="h-[236px] w-[236px]" /></div> : <p className="text-sm">الرابط أطول من أن يُحوَّل إلى QR</p>}<p className="mt-2 text-[13px] text-[#775c3c]">امسح للتحقق من العقد والتوقيعين</p></div>
           </div>
         </div>
       </Card>
@@ -289,14 +289,14 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
     </motion.div>
   );
 }
-const ACCENTS = [["#d9553f", "مرجاني"], ["#2f6b4f", "أخضر"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
+const ACCENTS = [["#9b7b55", "مرجاني"], ["#775c3d", "أخضر"], ["#8e6e49", "ذهبي"], ["#6b5237", "بنفسجي"]];
 
 
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#d9553f");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#9b7b55");
   const [, tick] = useState(0);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
-  useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#19150f" : "#f3ece0"; }, [dark, accent]);
+  useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#1f1810" : "#faebd7"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("c=") ? C.parse(hash) : null), [hash]);
   const landing = hash === "";
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
@@ -314,7 +314,7 @@ export default function App() {
           <motion.header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-4 pb-3 pt-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-[104px] lg:pt-[22px]" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: E_P4 }}>
             <a href={landing ? "#" : "#app"} className="inline-flex min-w-0 items-center gap-2.5" aria-label="عقد: الرئيسية"><span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-onpill)]"><Logo className="h-6 w-6" /></span><Wordmark size={34} /></a>
             <div className="justify-self-center">{landing ? null : <TopTabs view={view} go={go} />}</div>
-            <span className="inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-mint)] px-3.5 text-[13px] font-semibold text-[#14202a] max-sm:hidden"><span className="cb-ping relative h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />يعمل بدون إنترنت</span>
+            <span className="inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-mint)] px-3.5 text-[13px] font-semibold text-[#261d14] max-sm:hidden"><span className="cb-ping relative h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />يعمل بدون إنترنت</span>
           </motion.header>
           <main className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pe-7 lg:ps-[104px] lg:pb-10">
             {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#app" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
