@@ -196,6 +196,27 @@ function PayTracker({ o }: { o: C.Contract }) {
     <button id="ics" type="button" onClick={ics} className="fy-ghost fy-focus mt-3 h-11 w-full rounded-full font-medium">إضافة مواعيد الدفعات إلى التقويم (ملف ICS)</button>
   </Card>;
 }
+function HandoverCard({ o }: { o: C.Contract }) {
+  const a = o.arr, key = "aqd-ho-" + a[1];
+  const [v, setV] = useState<Record<string, string>>(() => { try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; } });
+  const set = (k: string, x: string) => setV((p) => { const q = { ...p, [k]: x.slice(0, 300) }; try { localStorage.setItem(key, JSON.stringify(q)); } catch {} return q; });
+  const row = (k: string, label: string, ph = "") => <label className="grid gap-1 text-sm font-medium">{label}<input id={"ho-" + k} value={v[k] || ""} onChange={(e) => set(k, e.target.value)} placeholder={ph} className="fy-focus h-11 rounded-2xl bg-muted px-4 text-[15px] font-normal" /></label>;
+  return <Card className="ho-card">
+    <style>{"@media print{body:not(.print-ho) .ho-card{display:none!important}body.print-ho #paper,body.print-ho #status,body.print-ho .print\\:hidden{display:none!important}body.print-ho .ho-card{box-shadow:none!important;border:0!important}body.print-ho .ho-card .noprint{display:none!important}}"}</style>
+    <h3 className="font-display text-[20px] font-bold">محضر تسليم واستلام المأجور</h3>
+    <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">سجّل حالة العقار عند التسليم ثم عند الإرجاع. يُحفظ على هذا الجهاز فقط، وليس جزءاً من العقد الموقّع. اطبعه ليوقّعه الطرفان بخط اليد.</p>
+    <p className="mt-2 text-sm font-semibold">عقد {a[1]} · {a[7]} في {a[8]}: {a[9]}</p>
+    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      {row("d1", "تاريخ التسليم", C.today())}{row("keys", "عدد المفاتيح المسلّمة")}
+      {row("el1", "قراءة عدّاد الكهرباء عند التسليم")}{row("wa1", "قراءة عدّاد الماء عند التسليم")}
+      {row("d2", "تاريخ الإرجاع")}{row("el2", "قراءة الكهرباء عند الإرجاع")}
+    </div>
+    <label className="mt-3 grid gap-1 text-sm font-medium">حالة العقار والمحتويات عند التسليم<textarea id="ho-n1" rows={3} value={v.n1 || ""} onChange={(e) => set("n1", e.target.value)} className="fy-focus rounded-2xl bg-muted p-4 text-[15px] font-normal" /></label>
+    <label className="mt-3 grid gap-1 text-sm font-medium">ملاحظات عند الإرجاع<textarea id="ho-n2" rows={3} value={v.n2 || ""} onChange={(e) => set("n2", e.target.value)} className="fy-focus rounded-2xl bg-muted p-4 text-[15px] font-normal" /></label>
+    <div className="mt-4 grid grid-cols-2 gap-6 text-center text-sm"><div className="border-t border-[var(--fy-line)] pt-2">توقيع المؤجر ({a[3]})</div><div className="border-t border-[var(--fy-line)] pt-2">توقيع المستأجر ({a[5]})</div></div>
+    <button id="ho-print" type="button" onClick={() => { document.body.classList.add("print-ho"); const off = () => { document.body.classList.remove("print-ho"); removeEventListener("afterprint", off); }; addEventListener("afterprint", off); window.print(); }} className="fy-ghost fy-focus noprint mt-4 h-11 w-full rounded-full font-medium">طباعة المحضر</button>
+  </Card>;
+}
 function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
   const [r, setR] = useState<C.Check | null>(null), [cp, setCp] = useState(false), [err, setErr] = useState("");
   useEffect(() => { let on = true; setR(null); C.check(o).then((x) => { if (!on) return; setR(x); if (!demo && x.l && (x.t !== false)) C.pushHist(o); }); return () => { on = false; }; }, [C.toHash(o)]);
@@ -226,6 +247,7 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
         </div>
       </Card>
       {!demo && !bad && o.sigT ? <PayTracker o={o} /> : null}
+      {!demo && !bad && o.sigT ? <HandoverCard o={o} /> : null}
       <Card className="print:hidden">
         <p className="leading-[1.9] text-muted-foreground">التحقق يثبت أن النص لم يتغير وأن كل توقيع صدر عن مفتاح مختلف. لا يثبت هوية الموقّع: الاسم والهوية يكتبهما من أنشأ العقد.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
