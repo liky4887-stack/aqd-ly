@@ -1,5 +1,8 @@
-var VER = "aqd-v3";
-var SHELL = ["./", "index.html", "glass.css", "aqd.css", "glass.js", "app.js", "vendor/jsQR.js", "vendor/qrcode.js", "manifest.json", "icon.svg", "logo.svg"].concat(["arabic-400","arabic-500","arabic-600","arabic-700","latin-400","latin-600"].map(function (x) { return "fonts/ibm-plex-sans-arabic-" + x + "-normal.woff2"; }));
-self.addEventListener("install", function (e) { e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
+var VER = "aqd-fy-v2";
+self.addEventListener("install", function (e) { e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(["./", "icon.svg", "manifest.json", "demo-links.js", "issuers.json", "revoked.json", "docs/demo/demo-issuer-private.json"]); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VER; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
-self.addEventListener("fetch", function (e) { var r = e.request; if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return; e.respondWith(caches.match(r, { ignoreSearch: true }).then(function (m) { return m || fetch(r); })); });
+self.addEventListener("fetch", function (e) {
+  var r = e.request; if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  var live = /\/(issuers|revoked)\.json$/.test(new URL(r.url).pathname);
+  e.respondWith(fetch(r, live ? { cache: "no-store" } : undefined).then(function (res) { var cp = res.clone(); caches.open(VER).then(function (c) { c.put(r, cp); }); return res; }).catch(function () { return caches.match(r, { ignoreSearch: true }); }));
+});
