@@ -67,13 +67,6 @@ export async function getOrMakeKey(): Promise<DKey> {
 }
 export const sign = async (priv: CryptoKey, bytes: Uint8Array) => new Uint8Array(await crypto.subtle.sign(SIG, priv, bytes as BufferSource));
 export const rid = () => "AQ-" + hex(crypto.getRandomValues(new Uint8Array(4))).slice(0, 6).toUpperCase();
-export async function demoContract(): Promise<Contract> {
-  const a: Arr = [1, "AQ-DEMO01", today(), "المؤجر (مثال)", "", "المستأجر (مثال)", "", "شقة", "طرابلس", "مثال: حي الأندلس، الطابق الثاني، غرفتا نوم", "1200", "0", "12", addMonths(today(), 1), "1200", "30", "0", [1, 2, 3, 4, 7, 11], "هذا عقد تجريبي ببيانات مثال ولا يمثل أي شخص."];
-  const [k1, k2] = await Promise.all([newKey().then(exportPair), newKey().then(exportPair)]);
-  const [p1, p2] = await Promise.all([crypto.subtle.importKey("jwk", k1.jwk, ALG, false, ["sign"]), crypto.subtle.importKey("jwk", k2.jwk, ALG, false, ["sign"])]);
-  const sl = await sign(p1, arrBytes(a)); const st = await sign(p2, tenantMsg(a, sl));
-  return { arr: a, sigL: sl, pubL: k1.pub, sigT: st, pubT: k2.pub };
-}
 export const qrDataUrl = (text: string, cell = 3) => { const q = qrcode(0, "L"); q.addData(text); q.make(); return q.createDataURL(cell, 0); };
 export function decodeImage(file: File): Promise<string | null> {
   return new Promise((res) => { const img = new Image(); img.onload = () => { const pad = 48, c = document.createElement("canvas"); c.width = img.naturalWidth + pad * 2; c.height = img.naturalHeight + pad * 2; const x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, pad, pad); const d = x.getImageData(0, 0, c.width, c.height), r = jsQR(d.data, d.width, d.height, { inversionAttempts: "attemptBoth" }); URL.revokeObjectURL(img.src); res(r ? r.data : null); }; img.onerror = () => res(null); img.src = URL.createObjectURL(file); });

@@ -1,12 +1,13 @@
 import { WM } from "./wm";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon } from "./icons";
+import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon, Download, Share2, Upload } from "./icons";
 import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_P4, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
+import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
-  { id: "home", label: "عقودي", icon: FileSignature, hash: "" },
+  { id: "home", label: "عقودي", icon: FileSignature, hash: "#app" },
   { id: "new", label: "عقد جديد", icon: FilePlus2, hash: "#new" },
   { id: "settings", label: "الإعدادات", icon: Settings, hash: "#settings" },
 ];
@@ -81,11 +82,9 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
                 <label className="fy-chip fy-focus inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-full px-5 text-sm font-medium"><ImageUp className="h-4 w-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label></div>
             </form>
             {err ? <p id="home-err" role="alert" className="mt-3 rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{err}</p> : null}
-            <div className="mt-5 border-t border-[var(--border)] pt-4"><p className="mb-2 text-sm text-muted-foreground">أو جرّب بدون إدخال بيانات <span className="ms-1 rounded-full bg-[var(--fy-amber-bg)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--fy-amber)]">بيانات تجريبية</span></p>
-              <button id="demo" type="button" className="fy-ghost fy-focus h-12 w-full rounded-full font-medium" onClick={async () => { const c = await C.demoContract(); (window as any).__demo = true; location.hash = "#" + C.toHash(c); }}>عقد تجريبي موقّع (مثال)</button></div>
           </Card>
           <Card><CardTitle>عقودك على هذا الجهاز</CardTitle>
-            {h.length ? <ul className="mt-3 grid gap-2">{h.map((x) => <li key={x.no}><a href={"#" + x.hash} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="min-w-0"><b className="block">{x.no}</b><small className="block truncate text-[var(--fy-faint)]">{x.l} ← {x.t}</small></span><span className={`flex-none rounded-full px-3 py-1 text-xs font-medium ${x.done ? "bg-[var(--fy-soft)] text-[var(--fy-text)]" : "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]"}`}>{x.done ? "موقّع من الطرفين" : "بانتظار المستأجر"}</span></a></li>)}</ul> : <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد عقود بعد. أنشئ عقداً جديداً أو افتح العقد التجريبي.</p>}
+            {h.length ? <ul className="mt-3 grid gap-2">{h.map((x) => <li key={x.no}><a href={"#" + x.hash} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="min-w-0"><b className="block">{x.no}</b><small className="block truncate text-[var(--fy-faint)]">{x.l} ← {x.t}</small></span><span className={`flex-none rounded-full px-3 py-1 text-xs font-medium ${x.done ? "bg-[var(--fy-soft)] text-[var(--fy-text)]" : "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]"}`}>{x.done ? "موقّع من الطرفين" : "بانتظار المستأجر"}</span></a></li>)}</ul> : <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد عقود على هذا الجهاز بعد. اضغط «عقد جديد»، واكتب الأطراف والعقار والأجرة، وسيظهر عقدك هنا بعد أن توقّعه.</p>}
           </Card>
         </div>
         <Card><CardTitle>كيف يعمل؟</CardTitle>
@@ -190,6 +189,8 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {!bad && !o.sigT ? <button id="sign-t" type="button" onClick={async () => { try { const k = await C.getOrMakeKey(); const s = await C.sign(k.priv, C.tenantMsg(o.arr, o.sigL)); location.hash = "#" + C.toHash({ ...o, sigT: s, pubT: k.pub }); } catch { setErr("تعذر التوقيع على هذا المتصفح."); } }} className="fy-primary fy-focus h-12 rounded-full font-medium sm:col-span-2">أنا المستأجر: توقيع العقد</button> : null}
           <button id="copy" type="button" onClick={() => { copy(link); setCp(true); setTimeout(() => setCp(false), 1500); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Copy className="h-4 w-4" />{cp ? "تم النسخ" : "نسخ رابط العقد"}</button>
+          <button type="button" onClick={() => { if (!downloadQr(link, "aqd-" + o.arr[1] + "-qr.png")) setErr("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-4 w-4" />حفظ رمز QR كصورة</button>
+          <a href={waUrl("عقد إيجار رقم " + o.arr[1] + ": افتح الرابط للتحقق من العقد أو لتوقيعه\n" + link)} target="_blank" rel="noopener noreferrer" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Share2 className="h-4 w-4" />إرسال عبر واتساب</a>
           <button type="button" onClick={() => window.print()} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Printer className="h-4 w-4" />طباعة / حفظ PDF</button>
           {!bad && o.sigT ? <button id="tamper" type="button" onClick={() => { const x = JSON.parse(JSON.stringify(o.arr)); x[10] = String(Number(x[10]) - 100 > 0 ? Number(x[10]) - 100 : 1); location.hash = "#" + C.toHash({ ...o, arr: x }); }} className="fy-chip fy-focus h-12 rounded-full font-medium sm:col-span-2">جرّب التلاعب: غيّر الأجرة</button> : null}
         </div>
@@ -201,6 +202,7 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
 }
 
 function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; setDark: (b: boolean) => void; accent: string; setAccent: (a: string) => void }) {
+  const [bk, setBk] = useState("");
   return (
     <motion.div key="settings" variants={viewV} initial="hidden" animate="show" exit="exit">
       <ViewHead id="h-set" title="الإعدادات" sub="المظهر وحدود المشروع." />
@@ -208,6 +210,10 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
         <Card><CardTitle>المظهر</CardTitle><div className="mt-4"><Seg id="theme" label="السمة" value={dark ? "dark" : "light"} onChange={(v) => setDark(v === "dark")} options={[{ id: "light", label: "فاتح" }, { id: "dark", label: "داكن" }]} /></div>
           <p className="mb-2 mt-5 text-sm font-medium text-muted-foreground">اللون</p>
           <div className="flex gap-3">{ACCENTS.map((a) => <button key={a[0]} type="button" aria-label={a[1]} aria-pressed={accent === a[0]} onClick={() => setAccent(a[0])} className="fy-focus grid h-11 w-11 place-items-center rounded-full" style={{ background: a[0], boxShadow: accent === a[0] ? "0 0 0 3px var(--card),0 0 0 5px " + a[0] : undefined }}>{accent === a[0] ? <Check className="h-5 w-5 text-white" /> : null}</button>)}</div></Card>
+        <Card><CardTitle>نسخة احتياطية</CardTitle><p className="mt-2 leading-[1.9] text-muted-foreground">كل شيء محفوظ في متصفحك فقط، ومنه مفتاح التوقيع. إن مسحت بيانات المتصفح أو غيّرت الهاتف تفقده. احفظ نسخة في ملف، واستعدها على أي جهاز.</p>
+          <div className="mt-4 grid gap-3"><button id="bk-export" type="button" onClick={() => { const n = exportBackup("aqd-", "aqd-backup.json"); setBk(n ? "حُفظت النسخة (" + n + " عناصر)." : "لا توجد بيانات لحفظها بعد."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-4 w-4" />حفظ نسخة احتياطية</button>
+            <label className="fy-ghost fy-focus flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full font-medium"><Upload className="h-4 w-4" />استعادة من ملف<input id="bk-import" type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { const n = await importBackup(f, "aqd-"); setBk("استُعيدت " + n + " عناصر. أعد فتح الصفحة."); } catch { setBk("الملف ليس نسخة احتياطية صالحة لهذا التطبيق."); } }} /></label>
+            {bk ? <p id="bk-msg" role="status" className="text-sm text-muted-foreground">{bk}</p> : null}</div></Card>
         <Card><CardTitle>حدود صريحة</CardTitle><ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground"><li>لا يوجد مستخدمون حتى الآن، وهو نموذج أولي يعمل فعلاً.</li><li>المفتاح الخاص محفوظ في متصفح الجهاز. فقدان بيانات المتصفح يعني فقدان القدرة على التوقيع بنفس المفتاح، والعقود الموقّعة تبقى سليمة.</li><li>ليس تسجيلاً أو توثيقاً رسمياً، والصلاحية القانونية لم نتحقق منها.</li></ul></Card>
       </div>
     </motion.div>
@@ -215,35 +221,61 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
 }
 const ACCENTS = [["#2a6f9a", "أزرق"], ["#2f6b4f", "أخضر"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
 
+
+const LAND = {
+  title: "عقد إيجار لا يتغير بعد التوقيع",
+  sub: "اكتب عقد الإيجار من نموذج بسيط، ووقّعه أنت والمستأجر من الهاتف، وأي تعديل على النص بعد ذلك يظهر فوراً لكل من يفتح الرابط. بدون حساب وبدون خادم.",
+  problem: "عقد الإيجار يُكتب على ورقة أو في رسالة، وبعد التوقيع يصعب على أي طرف أن يثبت أن النص الذي بين يديه هو نفسه الذي وُقّع. صفحة تُستبدل أو بند يُعدَّل، ولا شيء يكشف ذلك.",
+  steps: [["اكتب العقد", "تملأ نموذجاً: الأطراف، العقار، المدة، الأجرة، وبنوداً قياسية تختار منها."], ["وقّع وأرسل الرابط", "يوقّع المؤجر بمفتاح ينشئه المتصفح ولا يغادر الجهاز، ثم يرسل الرابط للمستأجر ليراجع ويوقّع."], ["تحقّق في أي وقت", "أي شخص يفتح الرابط أو يمسح رمز QR يرى إن كان العقد سليماً أم عُدّل بعد التوقيع."]],
+  limits: ["لا يتحقق من هوية الطرفين. الأسماء وأرقام الهوية يكتبها الموقّع بنفسه.", "ليس تسجيلاً رسمياً ولا توثيقاً لدى جهة، وصلاحيته القانونية في ليبيا لم نتحقق منها.", "نموذج أولي يعمل فعلاً، وليس له مستخدمون حتى الآن.", "لا يُرسل شيء إلى أي خادم. العقد كله داخل الرابط وفي متصفحك."],
+};
+function Landing({ dark, setDark }: { dark: boolean; setDark: (b: boolean) => void }) {
+  return (
+    <motion.div key="landing" variants={viewV} initial="hidden" animate="show" exit="exit">
+      <ViewHead id="h-land" title={LAND.title} sub={LAND.sub}>
+        <Magnetic onClick={() => (location.hash = "#app")} className="fy-primary"><FileSignature className="h-5 w-5" />افتح التطبيق</Magnetic>
+      </ViewHead>
+      <div className="grid gap-3 sm:gap-4">
+        <Card><CardTitle>المشكلة</CardTitle><p className="mt-3 max-w-[60ch] leading-[1.95] text-muted-foreground">{LAND.problem}</p></Card>
+        <div><h2 className="mb-3 px-1 text-[18px] font-medium">كيف يعمل، في ثلاث خطوات</h2>
+          <ol className="grid gap-3 sm:gap-4 md:grid-cols-3">{LAND.steps.map((x, i) => <li key={i}><Card className="h-full"><span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--fy-soft)] font-bold text-[var(--fy-text)]">{i + 1}</span><h3 className="mt-3 text-[17px] font-semibold">{x[0]}</h3><p className="mt-1.5 leading-[1.9] text-muted-foreground">{x[1]}</p></Card></li>)}</ol></div>
+        <Card><CardTitle>حدود صريحة</CardTitle><ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground">{LAND.limits.map((x) => <li key={x}>{x}</li>)}</ul></Card>
+        <div className="flex flex-wrap items-center gap-3 py-2"><Magnetic onClick={() => (location.hash = "#new")} className="fy-primary"><FilePlus2 className="h-5 w-5" />عقد جديد</Magnetic><a href="#app" className="fy-ghost fy-focus inline-flex h-12 items-center rounded-full px-6 font-medium">افتح التطبيق</a></div>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function App() {
   const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#2a6f9a");
   const [, tick] = useState(0);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
   useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#0c1216" : "#e6ecef"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("c=") ? C.parse(hash) : null), [hash]);
+  const landing = hash === "";
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
   const stats = { total: C.getHist().length };
-  const demo = parsed?.arr[1] === "AQ-DEMO01";
+  const demo = false;
   return (
     <MotionConfig reducedMotion="user">
       <style>{STYLE}{FONT_CSS}{FONT_CSS2}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}}"}</style>
       <div dir="rtl" lang="ar" className={`fy-root min-h-screen ${dark ? "fy-dark" : ""}`} style={{ ["--fy-a" as any]: accent }}>
         <div className="cb-mesh" aria-hidden="true"><i /><i /><i /></div>
         <div className="relative mx-auto flex w-full max-w-[100rem] flex-col">
-          <Dock view={view} go={go} dark={dark} setDark={setDark} />
+          {landing ? null : <Dock view={view} go={go} dark={dark} setDark={setDark} />}
           <motion.header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-4 pb-3 pt-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-[104px] lg:pt-[22px]" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: E_P4 }}>
-            <a href="#" className="inline-flex min-w-0 items-center gap-2.5" aria-label="عقد: الرئيسية"><span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-onpill)]"><Logo className="h-6 w-6" /></span><Wordmark size={34} /></a>
-            <div className="justify-self-center"><TopTabs view={view} go={go} /></div>
+            <a href={landing ? "#" : "#app"} className="inline-flex min-w-0 items-center gap-2.5" aria-label="عقد: الرئيسية"><span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-onpill)]"><Logo className="h-6 w-6" /></span><Wordmark size={34} /></a>
+            <div className="justify-self-center">{landing ? null : <TopTabs view={view} go={go} />}</div>
             <span className="inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-mint)] px-3.5 text-[13px] font-semibold text-[#14202a] max-sm:hidden"><span className="cb-ping relative h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />يعمل بدون إنترنت</span>
           </motion.header>
           <main className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pe-7 lg:ps-[104px] lg:pb-10">
-            {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
+            {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#app" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
             <AnimatePresence mode="wait">
-              {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
+              {landing ? <Landing key="l" dark={dark} setDark={setDark} /> : parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
             </AnimatePresence>
             <footer className="mt-8 border-t border-[var(--cb-line)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
-              <p>عقد نموذج تجريبي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
+              <p>عقد نموذج أولي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
               <p>التصميم مبني على قطعة مجانية «Sales Analytics Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
             </footer>
           </main>
