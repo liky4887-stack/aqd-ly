@@ -151,7 +151,7 @@ export function Magnetic({ children, className = "", onClick, label }: { childre
         mx.set(0);
         my.set(0);
       }}
-      className={`fy-focus inline-flex h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-6 text-[15px] font-medium transition-[background-color,box-shadow,color] duration-200 ${className}`}
+      className={`fy-focus inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[14px] font-semibold transition-[background-color,box-shadow,color] duration-200 ${className}`}
     >
       {children}
     </motion.button>
@@ -202,7 +202,7 @@ export function Card({ children, className = "", area, label, lift, as = "sectio
       aria-label={label}
       whileHover={lift ? { y: -4, transition: { duration: 0.45, ease: E_OUT } } : undefined}
       style={area ? { gridArea: area } : undefined}
-      className={`relative min-w-0 rounded-[20px] bg-card p-[18px] shadow-[var(--fy-shadow)] sm:p-5 ${className}`}
+      className={`cb-pane p-[18px] sm:p-5 ${className}`}
     >
       {children}
     </Comp>
@@ -228,7 +228,7 @@ export function Chip({ children, onClick, icon: Icon }: { children: ReactNode; o
 
 export function Seg<T extends string>({ options, value, onChange, label, id }: { options: { id: T; label: string }[]; value: T; onChange: (v: T) => void; label: string; id: string }) {
   return (
-    <div role="group" aria-label={label} className="fy-noscroll relative inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-card p-[5px] shadow-[var(--fy-shadow)]">
+    <div role="group" aria-label={label} className="fy-noscroll relative inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-[var(--cb-pane2)] p-[5px] shadow-[inset_0_0_0_1px_var(--cb-line2)]">
       {options.map((o) => {
         const on = o.id === value;
         return (
@@ -237,7 +237,7 @@ export function Seg<T extends string>({ options, value, onChange, label, id }: {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className={`fy-focus-in relative h-10 flex-none whitespace-nowrap rounded-full px-[18px] text-sm font-medium transition-colors duration-200 ${on ? "text-[#f2f8f4]" : "text-muted-foreground hover:text-foreground"}`}
+            className={`fy-focus-in relative h-10 flex-none whitespace-nowrap rounded-full px-[18px] text-sm font-medium transition-colors duration-200 ${on ? "text-[var(--cb-onpill)]" : "text-muted-foreground hover:text-foreground"}`}
           >
             {on ? <motion.span layoutId={`${id}-pill`} className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
             <span className="relative">{o.label}</span>
@@ -254,7 +254,7 @@ export const initials2 = (n: string) => n.trim().slice(0, 1);
 export function RiseTitle({ text, id }: { text: string; id: string }) {
   const words = text.split(" ");
   return (
-    <h1 id={id} aria-label={text} className="font-display text-[34px] font-bold leading-[1.45] sm:text-[40px] xl:text-[46px]">
+    <h1 id={id} aria-label={text} className="text-[30px] font-semibold leading-[1.5] tracking-[-0.01em] sm:text-[36px] xl:text-[40px]">
       {words.map((w, i) => (
         <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-top">
           <motion.span className="inline-block" initial={{ y: "115%" }} animate={{ y: "0%" }} transition={{ duration: 0.85, ease: E_P4, delay: 0.05 + i * 0.09 }}>
@@ -277,7 +277,8 @@ export function ViewHead({ title, sub, id, children }: { title: string; sub: str
     </div>
   );
 }
-export const FONT_CSS = `
+import { CB_CSS } from "./cb";
+export const FONT_CSS = CB_CSS + `
 @font-face{font-family:"Plex";font-weight:400;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Plex";font-weight:600;font-display:swap;src:url(./fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}

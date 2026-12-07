@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon } from "lucide-react";
-import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
+import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_P4, E_INOUT, viewV, cardV, Card, CardTitle, Chip, Seg, Magnetic, CountUp, ViewHead } from "./kit";
 import * as C from "./core";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
@@ -21,59 +21,35 @@ const Wordmark = ({ size = 30 }: { size?: number }) => <span className="fy-wm" s
 const scrollTop = () => window.scrollTo(0, 0);
 const copy = (t: string) => navigator.clipboard?.writeText(t).catch(() => {});
 /* ---------------- shell ---------------- */
-function Sidebar({ view, go, stats }: { view: View; go: (v: View) => void; stats: any }) {
-  const reduce = useReducedMotion();
-  const [scope, run] = useAnimate<HTMLSpanElement>();
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const last = useRef<number | null>(null);
-  useEffect(() => {
-    const el = refs.current[view], rail = scope.current; if (!el || !rail) return;
-    const y = el.offsetTop + (el.offsetHeight - 40) / 2;
-    if (last.current === null || reduce) run(rail, { y, opacity: 1 }, { duration: 0 }); else run(rail, { y }, { duration: 0.5, ease: E_INOUT });
-    last.current = y;
-  }, [view, reduce, run, scope]);
+function Dock({ view, go, dark, setDark }: { view: View; go: (v: View) => void; dark: boolean; setDark: (b: boolean) => void }) {
   return (
-    <motion.aside aria-label="التنقل" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: E_OUT }} className="fy-scroll sticky top-5 hidden h-[calc(100vh-40px)] w-[236px] flex-none flex-col overflow-y-auto rounded-[26px] bg-muted pb-[18px] pt-[22px] lg:flex xl:w-[260px]">
-      <div className="flex items-center gap-3 px-[26px]"><Logo className="h-11 w-11 text-[var(--fy-mark)]" /><Wordmark size={34} /></div>
-      <div className="relative mt-8">
-        <span ref={scope} aria-hidden="true" className="pointer-events-none absolute right-0 top-0 z-[1] h-10 w-[5px] rounded-l-md bg-[var(--fy-700)] opacity-0" />
-        <p className="px-7 pb-3 text-xs font-medium text-[var(--fy-faint)]">القائمة</p>
-        <ul>
-          {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
-            <li key={n.id}><button ref={(e) => { refs.current[n.id] = e; }} type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex w-full items-center gap-3.5 px-7 py-2.5 text-start text-base transition-colors duration-200 ${on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-              <Icon className={`h-[22px] w-[22px] flex-none ${on ? "text-[var(--fy-mark)]" : ""}`} strokeWidth={1.7} />{n.label}
-            </button></li>); })}
-        </ul>
-      </div>
-      <div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
-        <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]"><Lock className="h-[14px] w-[14px]" strokeWidth={2} /></span>
-        <p className="mt-3 text-[19px] leading-[1.5]">العقد كله داخل الرابط</p>
-        <p className="mt-1.5 text-xs leading-[1.8] text-[#b9d4c3]">بدون خادم وبدون حساب. عقود هذا الجهاز: {stats.total || 0}</p>
-      </div>
-    </motion.aside>
+    <div className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center lg:absolute lg:inset-x-auto lg:bottom-0 lg:start-5 lg:top-0 lg:items-center">
+      <motion.nav aria-label="التنقل" className="cb-dock relative flex gap-1 rounded-full p-1.5 lg:flex-col lg:p-2" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: E_P4, delay: 0.1 }}>
+        {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
+          <button key={n.id} type="button" aria-current={on ? "page" : undefined} aria-label={n.label} onClick={() => go(n.id)} className="cb-dbtn"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span className="cb-tip">{n.label}</span></button>); })}
+        <span className="mx-1 my-2.5 w-px bg-white/15 lg:mx-2.5 lg:my-1 lg:h-px lg:w-auto" aria-hidden="true" />
+        <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="cb-dbtn">{dark ? <Sun size={19} strokeWidth={1.8} /> : <Moon size={19} strokeWidth={1.8} />}<span className="cb-tip">{dark ? "فاتح" : "داكن"}</span></button>
+      </motion.nav>
+    </div>
   );
 }
-function TabBar({ view, go }: { view: View; go: (v: View) => void }) {
+function TopTabs({ view, go }: { view: View; go: (v: View) => void }) {
   return (
-    <nav aria-label="التنقل" className="fixed inset-x-4 bottom-[calc(14px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] rounded-full border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_0_0_1px_var(--border),0_10px_30px_-4px_rgb(0_0_0/.45)] lg:hidden opacity-100">
-      <ul className="grid grid-cols-3 gap-1">
-        {NAV.map((n) => { const on = n.id === view, Icon = n.icon; return (
-          <li key={n.id}><button type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative flex h-14 w-full flex-col items-center justify-center gap-1 rounded-full text-[12px] font-semibold leading-none transition-colors ${on ? "text-[#f2f8f4]" : "text-muted-foreground"}`}>
-            {on ? <motion.span layoutId="tab-pill" className="fy-primary absolute inset-0 rounded-full" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}
-            <Icon className="relative h-[20px] w-[20px]" strokeWidth={1.8} /><span className="relative">{n.label}</span>
-          </button></li>); })}
-      </ul>
+    <nav aria-label="الأقسام" className="relative hidden gap-0.5 rounded-full bg-[var(--cb-pane)] p-1 shadow-[inset_0_0_0_1px_var(--cb-rim)] lg:inline-flex">
+      {NAV.map((n) => { const on = n.id === view; return (
+        <button key={n.id} type="button" aria-current={on ? "page" : undefined} onClick={() => go(n.id)} className={`fy-focus-in relative h-10 rounded-full px-5 text-[14px] font-semibold transition-colors ${on ? "text-[var(--cb-onpill)]" : "text-muted-foreground hover:text-foreground"}`}>
+          {on ? <motion.span layoutId="top-pill" className="absolute inset-0 rounded-full bg-[var(--cb-pill)]" transition={{ type: "spring", bounce: 0, duration: 0.45 }} /> : null}<span className="relative">{n.label}</span></button>); })}
     </nav>
   );
 }
 
-function StatCard({ title, value, note, hero, icon: Icon }: { title: string; value: number; note: string; hero?: boolean; icon: LucideIcon }) {
+function StatCard({ title, value, note, hero, icon: Icon, tone }: { title: string; value: number; note: string; hero?: boolean; icon: LucideIcon; tone?: string }) {
   return (
-    <motion.article variants={cardV} whileHover={{ y: -4, transition: { duration: 0.45, ease: E_OUT } }} className={`relative min-w-0 rounded-[20px] p-[18px] sm:p-5 ${hero ? "fy-hero" : "bg-card shadow-[var(--fy-shadow)]"}`}>
-      <div className="flex items-start justify-between gap-2"><h2 className="text-[15px] font-medium leading-[1.6]">{title}</h2>
-        <span className={`grid h-9 w-9 flex-none place-items-center rounded-full ${hero ? "bg-[#f1f8f3] text-[var(--fy-950)]" : "fy-ghost"}`}><Icon className="h-[17px] w-[17px]" strokeWidth={1.9} /></span></div>
+    <motion.article variants={cardV} whileHover={{ y: -4, transition: { duration: 0.45, ease: E_OUT } }} className={`cb-tile relative min-w-0 p-[18px] sm:p-5 ${hero ? "t-ocean" : tone || "t-mint"} ${tone === "t-lemon" ? "col-span-2 xl:col-span-1" : ""}`}>
+      <div className="flex items-start justify-between gap-2"><h2 className="text-[15px] font-semibold leading-[1.6]">{title}</h2>
+        <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white/20 shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]"><Icon className="h-[17px] w-[17px]" strokeWidth={1.9} /></span></div>
       <p className="mt-3 text-[42px] font-bold leading-none tracking-[-0.03em]"><CountUp value={value} /></p>
-      <p className={`mt-3 text-[13px] leading-[1.7] ${hero ? "text-[#c3dccb]" : "text-[var(--fy-text)]"}`}>{note}</p>
+      <p className="mt-3 text-[13px] leading-[1.7] opacity-80">{note}</p>
     </motion.article>
   );
 }
@@ -93,8 +69,8 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
       <div className="grid gap-3 sm:gap-4">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
           <StatCard hero title="عقود على هذا الجهاز" value={h.length} note="تُحفظ في متصفحك فقط" icon={FileSignature} />
-          <StatCard title="موقّعة من الطرفين" value={done} note="مكتملة التوقيع" icon={ShieldCheck} />
-          <StatCard title="بانتظار المستأجر" value={h.length - done} note="موقّعة من المؤجر فقط" icon={PenLine} />
+          <StatCard tone="t-sky" title="موقّعة من الطرفين" value={done} note="مكتملة التوقيع" icon={ShieldCheck} />
+          <StatCard tone="t-lemon" title="بانتظار المستأجر" value={h.length - done} note="موقّعة من المؤجر فقط" icon={PenLine} />
         </div>
         <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
           <Card><CardTitle>افتح عقداً موجوداً</CardTitle>
@@ -236,13 +212,13 @@ function SettingsView({ dark, setDark, accent, setAccent }: { dark: boolean; set
     </motion.div>
   );
 }
-const ACCENTS = [["#1d7347", "أخضر"], ["#1f4e8c", "أزرق"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
+const ACCENTS = [["#2a6f9a", "أزرق"], ["#2f6b4f", "أخضر"], ["#9a6a1c", "ذهبي"], ["#6d3f9e", "بنفسجي"]];
 
 export default function App() {
-  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#1d7347");
+  const [hash, setHash] = useState(location.hash.slice(1)), [dark, setDark] = useState(() => localStorage.getItem("aqd-dark") === "1"), [accent, setAccent] = useState(() => localStorage.getItem("aqd-accent") || "#2a6f9a");
   const [, tick] = useState(0);
   useEffect(() => { const h = () => { setHash(location.hash.slice(1)); scrollTop(); tick((x) => x + 1); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
-  useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#0a0e0b" : "#e9ebe9"; }, [dark, accent]);
+  useEffect(() => { localStorage.setItem("aqd-dark", dark ? "1" : "0"); localStorage.setItem("aqd-accent", accent); document.documentElement.style.background = dark ? "#0c1216" : "#e6ecef"; }, [dark, accent]);
   const parsed = useMemo(() => (hash.startsWith("c=") ? C.parse(hash) : null), [hash]);
   const view: View = hash === "new" ? "new" : hash === "settings" ? "settings" : "home";
   const go = (v: View) => { location.hash = NAV.find((n) => n.id === v)!.hash || "#"; };
@@ -252,27 +228,25 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <style>{STYLE}{FONT_CSS}{FONT_CSS2}{"@media print{.fy-root>div>aside,.fy-root nav,.fy-root header,.fy-root footer{display:none!important}.fy-root{background:#fff!important}}"}</style>
       <div dir="rtl" lang="ar" className={`fy-root min-h-screen ${dark ? "fy-dark" : ""}`} style={{ ["--fy-a" as any]: accent }}>
-        <div className="mx-auto flex max-w-[1500px] gap-5 p-3 pb-[120px] lg:p-5 lg:pb-5">
-          <Sidebar view={view} go={go} stats={stats} />
-          <div className="min-w-0 flex-1">
-            <header className="mb-5 flex items-center gap-3 px-1 pt-1">
-              <a href="#" className="flex items-center gap-2.5 lg:hidden"><Logo className="h-10 w-10 text-[var(--fy-mark)]" /><Wordmark size={32} /></a>
-              <span className="ms-auto hidden items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-muted-foreground shadow-[var(--fy-shadow)] sm:flex"><span className="h-2 w-2 rounded-full bg-[var(--fy-700)]" />يعمل بدون إنترنت بعد أول تحميل</span>
-              <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"} className="fy-focus ms-auto grid h-11 w-11 place-items-center rounded-full bg-card shadow-[var(--fy-shadow)] sm:ms-0">{dark ? <Sun className="h-5 w-5" strokeWidth={1.7} /> : <Moon className="h-5 w-5" strokeWidth={1.7} />}</button>
-            </header>
-            <main>
-              {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
-              <AnimatePresence mode="wait">
-                {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
-              </AnimatePresence>
-            </main>
-            <footer className="mt-8 border-t border-[var(--border)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
+        <div className="cb-mesh" aria-hidden="true"><i /><i /><i /></div>
+        <div className="relative mx-auto flex w-full max-w-[100rem] flex-col">
+          <Dock view={view} go={go} dark={dark} setDark={setDark} />
+          <motion.header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-4 pb-3 pt-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-5 lg:pb-5 lg:pe-7 lg:ps-[104px] lg:pt-[22px]" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: E_P4 }}>
+            <a href="#" className="inline-flex min-w-0 items-center gap-2.5" aria-label="عقد: الرئيسية"><span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-onpill)]"><Logo className="h-6 w-6" /></span><Wordmark size={34} /></a>
+            <div className="justify-self-center"><TopTabs view={view} go={go} /></div>
+            <span className="inline-flex h-[34px] items-center gap-[7px] rounded-full bg-[var(--cb-mint)] px-3.5 text-[13px] font-semibold text-[#14202a] max-sm:hidden"><span className="cb-ping relative h-[7px] w-[7px] rounded-full bg-current" aria-hidden="true" />يعمل بدون إنترنت</span>
+          </motion.header>
+          <main className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pe-7 lg:ps-[104px] lg:pb-10">
+            {hash.startsWith("c=") && !parsed ? <Card><p role="alert" className="text-[var(--fy-rose)]">رابط العقد غير صالح أو مقطوع.</p><a href="#" className="fy-primary mt-3 flex h-12 items-center justify-center rounded-full font-medium">الرئيسية</a></Card> : null}
+            <AnimatePresence mode="wait">
+              {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <HomeView key="h" parsed={parsed} />}
+            </AnimatePresence>
+            <footer className="mt-8 border-t border-[var(--cb-line)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
               <p>عقد نموذج تجريبي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
-              <p>التصميم مبني على قطعة مجانية «Project Management Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
+              <p>التصميم مبني على قطعة مجانية «Sales Analytics Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: IBM Plex Sans Arabic وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
             </footer>
-          </div>
+          </main>
         </div>
-        <TabBar view={view} go={go} />
       </div>
     </MotionConfig>
   );
