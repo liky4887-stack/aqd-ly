@@ -101,8 +101,9 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
 /* ---- wizard ---- */
 function NewView() {
   const [step, setStep] = useState(0), [err, setErr] = useState("");
-  const [f, setF] = useState({ ln: "", li: "", tn: "", ti: "", pt: "شقة", city: "", addr: "", amt: "", freq: "0", months: "12", start: C.today(), dep: "0", pay: "0", notice: "30", extra: "" });
-  const [cl, setCl] = useState<number[]>(C.DEFAULT_CL);
+  const rn = (() => { try { const j = JSON.parse(sessionStorage.getItem("aqd-renew") || "null"); sessionStorage.removeItem("aqd-renew"); return j; } catch { return null; } })();
+  const [f, setF] = useState(() => ({ ln: "", li: "", tn: "", ti: "", pt: "شقة", city: "", addr: "", amt: "", freq: "0", months: "12", start: C.today(), dep: "0", pay: "0", notice: "30", extra: "", ...(rn?.f || {}) }));
+  const [cl, setCl] = useState<number[]>(rn?.cl || C.DEFAULT_CL);
   const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }));
   const next = () => {
     if (step === 0 && (!f.ln.trim() || !f.tn.trim())) return setErr("اكتب اسم المؤجر واسم المستأجر.");
@@ -156,6 +157,25 @@ function Stamp({ role, name, ok, fp, present }: { role: string; name: string; ok
     <span>{role}</span>{present ? <><b className="text-[17px] text-[#2b2110]" style={{ fontFamily: "Amiri, Plex, serif" }}>{name}</b><span>{ok ? "توقيع سليم" : "توقيع غير صالح"}</span><code dir="ltr" className="break-all text-[11px]">{fp}</code></> : <b className="text-[#2b2110]">بانتظار التوقيع</b>}
   </motion.div>;
 }
+const HIJ = (iso: string) => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T12:00:00Z")); } catch { return ""; } };
+function PayTracker({ o }: { o: C.Contract }) {
+  const a = o.arr, key = "aqd-paid-" + a[1], per = C.FREQ[Number(a[11])][1], n = Math.min(Math.ceil(Number(a[12]) / per), 60), rent = Number(a[10]);
+  const [paid, setPaid] = useState<Record<number, string>>(() => { try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; } });
+  const tog = (i: number) => setPaid((p) => { const q = { ...p }; if (q[i]) delete q[i]; else q[i] = C.today(); try { localStorage.setItem(key, JSON.stringify(q)); } catch {} return q; });
+  const rows = Array.from({ length: n }, (_, i) => ({ i, due: C.addMonths(a[13], i * per) }));
+  const cnt = Object.keys(paid).length, nextRow = rows.find((r) => !paid[r.i]);
+  const receipt = (i: number, due: string) => { const t = ["إيصال دفعة إيجار", "عقد رقم " + a[1], "المؤجر: " + a[3], "المستأجر: " + a[5], "الدفعة " + (i + 1) + " من " + n + " (استحقاق " + due + ")", "المبلغ: " + C.num(rent) + " د.ل", "تاريخ التسجيل: " + paid[i], "", "ملاحظة: سجل شخصي على هذا الجهاز، وليس إيصالاً موقّعاً."].join("\n"); return waUrl(t); };
+  return <Card className="print:hidden">
+    <h3 className="font-display text-[20px] font-bold">متابعة الدفعات</h3>
+    <p className="mt-1 text-sm leading-[1.8] text-muted-foreground">علّم كل دفعة عند دفعها. التسجيل شخصي ويُحفظ على هذا الجهاز فقط، ولا يغيّر العقد ولا يرسل شيئاً.</p>
+    <p className="mt-3 font-semibold">{cnt} من {n} مدفوعة{nextRow ? " · القادمة: " + nextRow.due : " · اكتملت الدفعات"}</p>
+    <ul className="mt-2 divide-y divide-[var(--border)]">{rows.map((r) => <li key={r.i} className="flex items-center gap-3 py-2">
+      <input id={"pay" + r.i} type="checkbox" className="h-5 w-5 accent-[var(--fy-700)]" checked={!!paid[r.i]} onChange={() => tog(r.i)} aria-label={"الدفعة " + (r.i + 1)} />
+      <label htmlFor={"pay" + r.i} className="flex-1 text-[15px]">{r.i + 1} · {r.due} · {C.num(rent)} د.ل{paid[r.i] ? <span className="block text-xs text-muted-foreground">سُجّلت في {paid[r.i]}</span> : null}</label>
+      {paid[r.i] ? <a href={receipt(r.i, r.due)} target="_blank" rel="noopener noreferrer" className="fy-chip fy-focus rounded-full px-3 py-1 text-xs">إرسال ملخص</a> : null}
+    </li>)}</ul>
+  </Card>;
+}
 function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
   const [r, setR] = useState<C.Check | null>(null), [cp, setCp] = useState(false), [err, setErr] = useState("");
   useEffect(() => { let on = true; setR(null); C.check(o).then((x) => { if (!on) return; setR(x); if (!demo && x.l && (x.t !== false)) C.pushHist(o); }); return () => { on = false; }; }, [C.toHash(o)]);
@@ -174,7 +194,7 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
         <div id="paper" className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#fbf4e2] via-[#f3e3bd] to-[#ead29c] p-5 text-[#2b2110] shadow-[var(--fy-shadow)] sm:p-8" style={{ fontFamily: "Amiri, Plex, serif" }}>
           <div className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#a06e1e]/50" />
           <div className="relative">
-            <div className="text-center"><p className="text-[13px] text-[#7c5a1c]">عقد رقم {a[1]}{demo ? " (نموذج تجريبي)" : ""}</p><h2 className="font-display text-[36px] font-bold leading-[1.5]">عقد إيجار</h2><p className="text-[13px] text-[#7c5a1c]">حُرّر بتاريخ {a[2]}</p></div>
+            <div className="text-center"><p className="text-[13px] text-[#7c5a1c]">عقد رقم {a[1]}{demo ? " (نموذج تجريبي)" : ""}</p><h2 className="font-display text-[36px] font-bold leading-[1.5]">عقد إيجار</h2><p className="text-[13px] text-[#7c5a1c]">حُرّر بتاريخ {a[2]}{HIJ(a[2]) ? " (" + HIJ(a[2]) + ")" : ""}</p></div>
             {sec("أولاً: الطرفان", kvs([["المؤجر", a[3] + (a[4] ? ` (هوية: ${a[4]})` : "")], ["المستأجر", a[5] + (a[6] ? ` (هوية: ${a[6]})` : "")]]))}
             {sec("ثانياً: المأجور", kvs([["النوع", a[7]], ["المدينة", a[8]], ["الوصف", a[9]]]))}
             {sec("ثالثاً: المدة والأجرة", kvs([["المدة", `${months} شهراً، من ${a[13]} إلى ${C.addMonths(a[13], months)}`], ["الدفعة", `${C.num(rent)} د.ل (${C.FREQ[Number(a[11])][0]})`], ["إجمالي الأجرة", `${C.num(rent * n)} د.ل`], ["التأمين", Number(a[14]) > 0 ? C.num(a[14]) + " د.ل" : "لا يوجد"], ["طريقة الدفع", C.PAY[Number(a[16])]]]))}
@@ -185,6 +205,7 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
           </div>
         </div>
       </Card>
+      {!demo && !bad && o.sigT ? <PayTracker o={o} /> : null}
       <Card className="print:hidden">
         <p className="leading-[1.9] text-muted-foreground">التحقق يثبت أن النص لم يتغير وأن كل توقيع صدر عن مفتاح مختلف. لا يثبت هوية الموقّع: الاسم والهوية يكتبهما من أنشأ العقد.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -193,6 +214,7 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
           <button type="button" onClick={() => { if (!downloadQr(link, "aqd-" + o.arr[1] + "-qr.png")) setErr("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-4 w-4" />حفظ رمز QR كصورة</button>
           <a href={waUrl("عقد إيجار رقم " + o.arr[1] + ": افتح الرابط للتحقق من العقد أو لتوقيعه\n" + link)} target="_blank" rel="noopener noreferrer" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Share2 className="h-4 w-4" />إرسال عبر واتساب</a>
           <button type="button" onClick={() => window.print()} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Printer className="h-4 w-4" />طباعة / حفظ PDF</button>
+          {!bad && o.sigT ? <button id="renew" type="button" onClick={() => { const x = o.arr; try { sessionStorage.setItem("aqd-renew", JSON.stringify({ f: { ln: x[3], li: x[4], tn: x[5], ti: x[6], pt: x[7], city: x[8], addr: x[9], amt: x[10], freq: x[11], months: x[12], start: C.addMonths(x[13], Number(x[12])), dep: x[14], notice: x[15], pay: x[16], extra: x[18] }, cl: x[17] })); } catch {} location.hash = "#new"; }} className="fy-ghost fy-focus h-12 rounded-full font-medium sm:col-span-2">تجديد: عقد جديد بنفس البيانات</button> : null}
           {!bad && o.sigT ? <button id="tamper" type="button" onClick={() => { const x = JSON.parse(JSON.stringify(o.arr)); x[10] = String(Number(x[10]) - 100 > 0 ? Number(x[10]) - 100 : 1); location.hash = "#" + C.toHash({ ...o, arr: x }); }} className="fy-chip fy-focus h-12 rounded-full font-medium sm:col-span-2">جرّب التلاعب: غيّر الأجرة</button> : null}
         </div>
         {err ? <p role="alert" className="mt-3 text-sm text-[var(--fy-rose)]">{err}</p> : null}
