@@ -1,4 +1,5 @@
 import { WM } from "./wm";
+import CamScan from "./cam";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check, FilePlus2, FileSignature, Moon, Settings, ShieldAlert, ShieldCheck, Sun, Lock, Copy, Printer, ImageUp, PenLine, type LucideIcon, Download, Share2, Upload } from "./icons";
@@ -117,7 +118,7 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
             <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); open(paste.trim()); }}>
               <input id="paste" dir="ltr" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="https://…#c=…" className="fy-focus h-12 rounded-full bg-muted px-5 text-start" />
               <div className="flex flex-wrap gap-3"><Magnetic onClick={() => open(paste.trim())} className="fy-primary">فتح والتحقق</Magnetic>
-                <label className="fy-chip fy-focus inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-full px-5 text-sm font-medium"><ImageUp className="h-4 w-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label></div>
+                <label className="fy-chip fy-focus inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-full px-5 text-sm font-medium"><ImageUp className="h-4 w-4" />مسح QR من صورة<input id="scanfile" type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; const t = await C.decodeImage(f); if (!t) setErr("لم يُعثر على رمز QR في الصورة."); else open(t); }} /></label><CamScan className="fy-chip fy-focus inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-full px-5 text-sm font-medium" onText={open} /></div>
             </form>
             {err ? <p id="home-err" role="alert" className="mt-3 rounded-2xl bg-[var(--fy-rose-bg)] px-4 py-2.5 text-sm text-[var(--fy-rose)]">{err}</p> : null}
           </Card>
@@ -218,6 +219,8 @@ function PayTracker({ o }: { o: C.Contract }) {
     const pad = (d: string) => d.replace(/-/g, ""), nx = (d: string) => pad(new Date(new Date(d + "T00:00:00Z").getTime() + 864e5).toISOString().slice(0, 10));
     const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//aqd//AR", "CALSCALE:GREGORIAN"];
     rows.forEach((r) => L.push("BEGIN:VEVENT", "UID:" + a[1] + "-" + r.i + "@aqd", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART;VALUE=DATE:" + pad(r.due), "DTEND;VALUE=DATE:" + nx(r.due), "SUMMARY:" + "دفعة إيجار " + (r.i + 1) + " - " + C.num(rent) + " د.ل", "DESCRIPTION:عقد " + a[1], "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-P2D", "DESCRIPTION:دفعة إيجار بعد يومين", "END:VALARM", "END:VEVENT"));
+    const endD = C.addMonths(a[13], Number(a[12])), noticeD = new Date(new Date(endD + "T00:00:00Z").getTime() - Math.max(1, Number(a[15])) * 864e5).toISOString().slice(0, 10), stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    [["notice", noticeD, "آخر موعد للإنذار بعدم التجديد أو الإنهاء (" + a[15] + " يوماً قبل نهاية المدة)", "-P7D"], ["end", endD, "نهاية مدة العقد", "-P14D"]].forEach(([k, d, t, tr]) => L.push("BEGIN:VEVENT", "UID:" + a[1] + "-" + k + "@aqd", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + pad(d), "DTEND;VALUE=DATE:" + nx(d), "SUMMARY:" + t, "DESCRIPTION:عقد " + a[1] + ". المهلة من بنود العقد كما أدخلها الطرفان، وليست استشارة قانونية.", "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:" + tr, "DESCRIPTION:" + t, "END:VALARM", "END:VEVENT"));
     L.push("END:VCALENDAR"); const u = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" })); const e = document.createElement("a"); e.href = u; e.download = "aqd-" + a[1] + "-payments.ics"; document.body.appendChild(e); e.click(); e.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000);
   };
   return <Card className="print:hidden">
@@ -229,7 +232,7 @@ function PayTracker({ o }: { o: C.Contract }) {
       <label htmlFor={"pay" + r.i} className="flex-1 text-[15px]">{r.i + 1} · {r.due} · {C.num(rent)} د.ل{paid[r.i] ? <span className="block text-xs text-muted-foreground">سُجّلت في {paid[r.i]}</span> : null}</label>
       {paid[r.i] ? <a href={receipt(r.i, r.due)} target="_blank" rel="noopener noreferrer" className="fy-chip fy-focus rounded-full px-3 py-1 text-xs">إرسال ملخص</a> : null}
     </li>)}</ul>
-    <button id="ics" type="button" onClick={ics} className="fy-ghost fy-focus mt-3 h-11 w-full rounded-full font-medium">إضافة مواعيد الدفعات إلى التقويم (ملف ICS)</button>
+    <button id="ics" type="button" onClick={ics} className="fy-ghost fy-focus mt-3 h-11 w-full rounded-full font-medium">إضافة الدفعات وموعد الإنذار ونهاية المدة إلى التقويم (ICS)</button>
   </Card>;
 }
 function HandoverCard({ o }: { o: C.Contract }) {
