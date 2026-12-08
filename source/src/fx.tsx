@@ -54,7 +54,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{bo
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:52px}
 label>span:first-child,label>b:first-child{font-weight:600}
 main article,main section[class*="rounded"]{border-radius:24px}
-@media print{.fx-empty{border-color:#000}}
+@media print{@media (max-width:700px){#root{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+.fx-empty{border-color:#1f1810}}
 .fx-empty{border:1.5px dashed ${color};border-radius:18px;padding:22px 18px;text-align:center;line-height:1.9;background:#ffffff;position:relative}
 .fx-empty::before{content:"";display:block;width:36px;height:36px;margin:0 auto 10px;border-radius:50%;border:1.5px solid ${color};background:radial-gradient(circle,${color}55 0 3px,transparent 4px)}
 @media (prefers-reduced-motion:no-preference){
