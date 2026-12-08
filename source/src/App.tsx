@@ -6,7 +6,7 @@ import { STYLE, FONT_CSS, FONT_CSS2, E_OUT, E_P4, E_INOUT, viewV, cardV, Card, C
 import * as C from "./core";
 import Land from "./Land";
 import Intro from "./Intro";
-import { exportBackup, importBackup, downloadQr, waUrl } from "./extras";
+import { exportBackup, importBackup, downloadQr, downloadCard, waUrl } from "./extras";
 type View = "home" | "new" | "settings";
 const NAV: { id: View; label: string; icon: LucideIcon; hash: string }[] = [
   { id: "home", label: "عقودي", icon: FileSignature, hash: "#app" },
@@ -259,6 +259,7 @@ function ContractView({ o, demo }: { o: C.Contract; demo: boolean }) {
           {!bad && !o.sigT ? <button id="sign-t" type="button" onClick={async () => { try { const k = await C.getOrMakeKey(); const s = await C.sign(k.priv, C.tenantMsg(o.arr, o.sigL)); location.hash = "#" + C.toHash({ ...o, sigT: s, pubT: k.pub }); } catch { setErr("تعذر التوقيع على هذا المتصفح."); } }} className="fy-primary fy-focus h-12 rounded-full font-medium sm:col-span-2">أنا المستأجر: توقيع العقد</button> : null}
           <button id="copy" type="button" onClick={() => { copy(link); setCp(true); setTimeout(() => setCp(false), 1500); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Copy className="h-4 w-4" />{cp ? "تم النسخ" : "نسخ رابط العقد"}</button>
           <button type="button" onClick={() => { if (!downloadQr(link, "aqd-" + o.arr[1] + "-qr.png")) setErr("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-4 w-4" />حفظ رمز QR كصورة</button>
+          <button id="card" type="button" onClick={async () => { if (!(await downloadCard(link, "aqd-" + o.arr[1] + "-card.png", "عقد إيجار رقم " + o.arr[1], C.num(Number(o.arr[10])) + " د.ل", ["المؤجر: " + o.arr[3], "المستأجر: " + o.arr[5], o.arr[7] + " في " + o.arr[8], "بداية العقد: " + o.arr[13], o.sigT ? "وقّع الطرفان" : "وقّع المؤجر فقط"], "امسح الرمز للتحقق من العقد", "#d3b489"))) setErr("الرابط أطول من أن يحمله رمز QR."); }} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Download className="h-4 w-4" />بطاقة العقد للمشاركة (صورة)</button>
           <a href={waUrl("عقد إيجار رقم " + o.arr[1] + ": افتح الرابط للتحقق من العقد أو لتوقيعه\n" + link)} target="_blank" rel="noopener noreferrer" className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Share2 className="h-4 w-4" />إرسال عبر واتساب</a>
           <button type="button" onClick={() => window.print()} className="fy-ghost fy-focus flex h-12 items-center justify-center gap-2 rounded-full font-medium"><Printer className="h-4 w-4" />طباعة / حفظ PDF</button>
           {!bad && o.sigT ? <button id="renew" type="button" onClick={() => { const x = o.arr; try { sessionStorage.setItem("aqd-renew", JSON.stringify({ f: { ln: x[3], li: x[4], tn: x[5], ti: x[6], pt: x[7], city: x[8], addr: x[9], amt: x[10], freq: x[11], months: x[12], start: C.addMonths(x[13], Number(x[12])), dep: x[14], notice: x[15], pay: x[16], extra: x[18] }, cl: x[17] })); } catch {} location.hash = "#new"; }} className="fy-ghost fy-focus h-12 rounded-full font-medium sm:col-span-2">تجديد: عقد جديد بنفس البيانات</button> : null}
