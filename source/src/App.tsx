@@ -62,6 +62,15 @@ const inp = "fy-focus h-12 w-full min-w-0 rounded-2xl bg-muted px-4 text-start";
 function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="block text-sm font-medium text-muted-foreground">{label}<div className="mt-1.5 text-foreground">{children}</div></label>; }
 
 /* ---- home ---- */
+const noticeDue = () => {
+  const out: { no: string; who: string; end: string; by: string; days: number }[] = [], td = C.today(), day = (d: string) => Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(td + "T00:00:00Z")) / 864e5);
+  for (const x of C.getHist()) {
+    if (!x.done) continue; const c = C.parse(x.hash); if (!c) continue; const a = c.arr;
+    const end = C.addMonths(a[13], Number(a[12])), nd = Math.max(1, Number(a[15]) || 30), by = new Date(Date.parse(end + "T00:00:00Z") - nd * 864e5).toISOString().slice(0, 10), left = day(by);
+    if (left <= 30 && day(end) >= -30) out.push({ no: a[1], who: a[5], end, by, days: left });
+  }
+  return out.sort((p, q) => (p.by < q.by ? -1 : 1)).slice(0, 4);
+};
 const upcoming = () => {
   const out: { no: string; due: string; amt: string; who: string; late: boolean }[] = [], td = C.today();
   for (const x of C.getHist()) {
@@ -98,7 +107,7 @@ function Lifecycle() {
 }
 function HomeView({ parsed }: { parsed: C.Contract | null }) {
   const [paste, setPaste] = useState(""), [err, setErr] = useState("");
-  const [hv, setHv] = useState(0), h = (hv, C.getHist()), done = h.filter((x) => x.done).length, up = upcoming();
+  const [hv, setHv] = useState(0), h = (hv, C.getHist()), done = h.filter((x) => x.done).length, up = upcoming(), nd = noticeDue();
   const open = (t: string) => { const i = t.indexOf("#c="), s = i >= 0 ? t.slice(i + 1) : t.replace(/^#/, ""); if (!C.parse(s)) { setErr("هذا ليس رابط عقد صالحاً."); return; } setErr(""); location.hash = s; };
   return (
     <motion.div key="home" variants={viewV} initial="hidden" animate="show" exit="exit">
@@ -111,6 +120,8 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
           <StatCard tone="t-sky" title="موقّعة من الطرفين" value={done} note="مكتملة التوقيع" icon={ShieldCheck} />
           <StatCard tone="t-lemon" title="بانتظار المستأجر" value={h.length - done} note="موقّعة من المؤجر فقط" icon={PenLine} />
         </div>
+        {nd.length ? <Card id="notices"><CardTitle>مواعيد الإنذار والتجديد</CardTitle><p className="mt-1 text-sm text-muted-foreground">عقود مكتملة التوقيع يقترب فيها آخر موعد للإنذار (نهاية المدة ناقص مهلة الإنذار في العقد). حساب على هذا الجهاز وليس استشارة قانونية.</p>
+          <ul className="mt-3 grid gap-2">{nd.map((u) => <li key={u.no}><a href={"#" + (C.getHist().find((x) => x.no === u.no)?.hash || "")} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3"><span className="min-w-0"><b className="block">{u.no} · {u.who}</b><small className="text-[var(--fy-faint)]">آخر موعد للإنذار {u.by} · تنتهي المدة {u.end}</small></span><span className="flex-none rounded-full bg-[var(--fy-rose-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--fy-rose)]">{u.days < 0 ? "مضى الموعد" : u.days === 0 ? "اليوم" : "بعد " + u.days + " يوماً"}</span></a></li>)}</ul></Card> : null}
         {up.length ? <Card id="upcoming"><CardTitle>الدفعات القادمة</CardTitle><p className="mt-1 text-sm text-muted-foreground">أول دفعة غير مسجّلة في كل عقد مكتمل التوقيع. من تسجيلك على هذا الجهاز فقط.</p>
           <ul className="mt-3 grid gap-2">{up.map((u) => <li key={u.no}><a href={"#" + (C.getHist().find((x) => x.no === u.no)?.hash || "")} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3"><span className="min-w-0"><b className="block">{u.no} · {u.who}</b><small className="text-[var(--fy-faint)]">{u.due}</small></span><span className="flex flex-none items-center gap-2"><b className="tabular-nums">{C.num(u.amt)} د.ل</b>{u.late ? <span className="rounded-full bg-[var(--fy-rose-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--fy-rose)]">متأخرة</span> : null}</span></a></li>)}</ul></Card> : null}
         <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
