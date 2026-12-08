@@ -154,7 +154,20 @@ function NewView() {
   return (
     <motion.div key="new" variants={viewV} initial="hidden" animate="show" exit="exit">
       <ViewHead id="h-new" title="عقد إيجار جديد" sub={["الطرفان", "العقار والأجرة", "البنود والتوقيع"][step] + " · الخطوة " + (step + 1) + " من 3"} />
-      <div className="mb-4 flex gap-2">{dots.map((d) => <span key={d} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${d <= step ? "bg-[var(--fy-700)]" : "bg-[var(--border)]"}`} />)}</div>
+      <ol id="stepper" aria-label="خطوات إنشاء العقد" className="stp mb-8">
+        <style>{`.stp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.stp li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;line-height:1.5}
+.stp li::before{content:"";position:absolute;top:19px;inset-inline-start:calc(50% + 24px);inset-inline-end:calc(-50% + 24px);height:2px;background:var(--border);}
+.stp li::after{content:"";position:absolute;top:19px;inset-inline-start:calc(50% + 24px);inset-inline-end:calc(-50% + 24px);height:2px;background:var(--fy-700);transform:scaleX(0);transform-origin:right;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.stp li.dn::after{transform:none}
+.stp li:last-child::before,.stp li:last-child::after{display:none}
+.stp .d{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:1.5px solid var(--border);background:#ffffff;transition:background-color .4s,color .4s,border-color .4s}
+.stp li.on .d{border-color:var(--fy-700);box-shadow:0 0 0 4px var(--fy-soft,#ffffff)}
+.stp li.dn .d{background:var(--fy-700);color:#ffffff;border-color:var(--fy-700)}
+.stp li.on b{font-weight:700}.stp li:not(.on) b{font-weight:500;opacity:.75}
+@media print{.stp{display:none}}`}</style>
+        {["الطرفان", "العقار والأجرة", "البنود والتوقيع"].map((t, i) => <li key={i} className={i < step ? "dn" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}><span className="d" aria-hidden="true">{i < step ? "✓" : i + 1}</span><b>{t}</b></li>)}
+      </ol>
       <Card>
         {step === 0 ? <div className="grid gap-4">
           <CardTitle>المؤجر (أنت)</CardTitle>
@@ -166,6 +179,7 @@ function NewView() {
           <div className="grid gap-3 sm:grid-cols-2"><Field label="نوع العقار"><select id="p-type" value={f.pt} onChange={(e) => set("pt", e.target.value)} className={inp}>{["شقة", "منزل", "محل تجاري", "مكتب", "مخزن", "أرض"].map((x) => <option key={x}>{x}</option>)}</select></Field><Field label="المدينة *"><input id="p-city" maxLength={40} value={f.city} onChange={(e) => set("city", e.target.value)} placeholder="طرابلس" className={inp} /></Field></div>
           <Field label="العنوان والوصف *"><input id="p-addr" maxLength={120} value={f.addr} onChange={(e) => set("addr", e.target.value)} placeholder="حي الأندلس، شارع …، الطابق الثاني" className={inp} /></Field>
           <div className="grid gap-3 sm:grid-cols-2"><Field label="قيمة الدفعة (د.ل) *"><input id="r-amt" dir="ltr" inputMode="decimal" value={f.amt} onChange={(e) => set("amt", e.target.value)} placeholder="1500" className={inp} /></Field><Field label="دورة الدفع"><select id="r-freq" value={f.freq} onChange={(e) => set("freq", e.target.value)} className={inp}>{C.FREQ.map((x, i) => <option key={i} value={i}>{x[0]}</option>)}</select></Field></div>
+          {Number(f.amt) > 0 && Number(f.months) >= 1 && Number(f.months) <= 600 ? (() => { const per = C.FREQ[Number(f.freq)][1], n = Math.ceil(Number(f.months) / per); return <p id="r-total" className="rounded-2xl border border-[var(--border)] px-4 py-3 text-[15px] leading-[1.9]">إجمالي الأجر: <b>{C.num(Number(f.amt) * n)} د.ل</b> على {n} دفعة خلال {Number(f.months)} شهراً.</p>; })() : null}
           {Number(f.months) > 36 ? <p id="r-long" role="alert" className="mt-3 rounded-2xl border border-dashed border-foreground px-4 py-3 text-[14px] leading-[1.9]">⚠ تنبيه: قانون المعاملات الإلكترونية رقم 6 لسنة 2022 (المادة 4) لا يسري على التصرفات المتعلقة بالحقوق العقارية وعقود الإيجار التي تزيد مدتها على ثلاث سنوات. هذا العقد الرقمي لا يغني عن التوثيق الرسمي لمدة كهذه. استشر محامياً.</p> : null}<div className="grid gap-3 sm:grid-cols-2"><Field label="مدة العقد (أشهر) *"><input id="r-months" dir="ltr" inputMode="numeric" value={f.months} onChange={(e) => set("months", e.target.value)} className={inp} /></Field><Field label="تاريخ البداية *"><input id="r-start" type="date" value={f.start} onChange={(e) => set("start", e.target.value)} className={inp} /></Field></div>
           <div className="grid gap-3 sm:grid-cols-2"><Field label="مبلغ التأمين (د.ل)"><input id="r-dep" dir="ltr" inputMode="decimal" value={f.dep} onChange={(e) => set("dep", e.target.value)} className={inp} /></Field><Field label="طريقة الدفع"><select id="r-pay" value={f.pay} onChange={(e) => set("pay", e.target.value)} className={inp}>{C.PAY.map((x, i) => <option key={i} value={i}>{x}</option>)}</select></Field></div>
         </div> : null}
