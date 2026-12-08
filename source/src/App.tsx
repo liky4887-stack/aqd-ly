@@ -74,7 +74,26 @@ const upcoming = () => {
 function FirstRun({ k, title, steps }: { k: string; title: string; steps: string[] }) {
   const [on, setOn] = useState(() => { try { return localStorage.getItem(k) !== "1"; } catch { return true; } });
   if (!on) return null;
-  return <section id="firstrun" aria-label="البداية السريعة" className="noprint mb-4 rounded-3xl border border-[var(--border)] bg-muted p-5"><div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2><button id="fr-close" type="button" onClick={() => { try { localStorage.setItem(k, "1"); } catch {} setOn(false); }} className="h-11 flex-none rounded-full px-4 text-sm font-medium underline">فهمت، أخفِ</button></div><ol className="mt-3 grid gap-2.5 text-sm leading-[1.9]">{steps.map((t, i) => <li key={i} className="flex gap-3"><b className="grid h-7 w-7 flex-none place-items-center rounded-full bg-card">{i + 1}</b><span>{t}</span></li>)}</ol></section>;
+  return <section id="firstrun" aria-label="البداية السريعة" className="noprint mb-4 rounded-3xl border border-[var(--border)] bg-muted px-5 py-3"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2><button id="fr-close" type="button" onClick={() => { try { localStorage.setItem(k, "1"); } catch {} setOn(false); }} className="h-11 flex-none rounded-full px-4 text-sm font-medium underline">فهمت، أخفِ</button></div><details className="mt-1"><summary className="fy-focus cursor-pointer text-sm font-medium underline">اعرض الخطوات</summary><ol className="mt-3 grid gap-2.5 text-sm leading-[1.9]">{steps.map((t, i) => <li key={i} className="flex gap-3"><b className="grid h-7 w-7 flex-none place-items-center rounded-full bg-card">{i + 1}</b><span>{t}</span></li>)}</ol></details></section>;
+}
+const LC = [["اكتب", "يُكتب العقد من نموذج: الأطراف، العقار، المدة، الأجرة، وبنود قياسية تختارها."], ["وقّع", "يوقّع المؤجر بمفتاح ينشئه متصفحه (ECDSA P-256). المفتاح الخاص لا يغادر الجهاز."], ["أرسل", "يصل الرابط للمستأجر، فيراجع العقد ويوقّع. الرابط النهائي يحمل العقد والتوقيعين."], ["تحقّق", "أي شخص يفتح الرابط أو يمسح الرمز فيرى إن كان العقد سليماً أم عُدّل."]];
+function Lifecycle() {
+  return <section id="lifecycle" aria-label="كيف يعمل؟" className="lc">
+    <style>{`.lc{border:1.5px solid var(--cb-rim,#1f1810);border-radius:24px;padding:22px 20px 26px;background:#ffffff}
+.lc h2{font-size:20px;font-weight:700;margin:0 0 18px}
+.lc ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.lc li{position:relative;display:grid;grid-template-columns:44px 1fr;gap:14px;padding-bottom:22px}
+.lc li:last-child{padding-bottom:0}
+.lc li::before{content:"";position:absolute;inset-inline-start:21px;top:44px;bottom:0;width:2px;background:var(--cb-rim,#1f1810);opacity:.25}
+.lc li:last-child::before{display:none}
+.lc .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;border:1.5px solid var(--cb-rim,#1f1810);background:var(--fy-soft,#ffffff)}
+.lc h3{font-size:17px;font-weight:700;margin:4px 0 2px}
+.lc p{margin:0;line-height:1.9;color:var(--muted-foreground,#604a32)}
+@media (min-width:900px){.lc ol{grid-template-columns:repeat(4,1fr);gap:18px}.lc li{grid-template-columns:1fr;padding-bottom:0}.lc li::before{inset-inline-start:56px;inset-inline-end:-18px;top:21px;bottom:auto;width:auto;height:2px}.lc li:last-child::before{display:none}}
+@media (prefers-reduced-motion:no-preference){.lc li::before{transform-origin:right;animation:lcline 1.1s cubic-bezier(.16,1,.3,1) both}.lc li:nth-child(2)::before{animation-delay:.15s}.lc li:nth-child(3)::before{animation-delay:.3s}@keyframes lcline{from{transform:scaleX(0)}to{transform:none}}}`}</style>
+    <h2>كيف يعمل؟</h2>
+    <ol>{LC.map((x, i) => <li key={i}><span className="n" aria-hidden="true">{i + 1}</span><div><h3>{x[0]}</h3><p>{x[1]}</p></div></li>)}</ol>
+  </section>;
 }
 function HomeView({ parsed }: { parsed: C.Contract | null }) {
   const [paste, setPaste] = useState(""), [err, setErr] = useState("");
@@ -106,9 +125,7 @@ function HomeView({ parsed }: { parsed: C.Contract | null }) {
             {h.length ? <ul className="mt-3 grid gap-2">{h.map((x) => <li key={x.no}><a href={"#" + x.hash} className="fy-focus flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-[var(--fy-soft)]"><span className="min-w-0"><b className="block">{x.no}</b><small className="block truncate text-[var(--fy-faint)]">{x.l} ← {x.t}</small></span><span className={`flex-none rounded-full px-3 py-1 text-xs font-medium ${x.done ? "bg-[var(--fy-soft)] text-[var(--fy-text)]" : "bg-[var(--fy-amber-bg)] text-[var(--fy-amber)]"}`}>{x.done ? "موقّع من الطرفين" : "بانتظار المستأجر"}</span></a><button type="button" className="fy-focus mt-1 px-2 text-xs text-[var(--fy-faint)] underline" onClick={() => { if (confirm("حذف " + x.no + " من هذا الجهاز؟ العقد نفسه لا يتأثر إن كان لديك رابطه.")) { try { localStorage.setItem("aqd-hist", JSON.stringify(C.getHist().filter((y) => y.no !== x.no))); } catch {} setHv((v) => v + 1); } }}>حذف من هذا الجهاز</button></li>)}</ul> : <p className="mt-3 leading-[1.9] text-muted-foreground">لا توجد عقود على هذا الجهاز بعد. اضغط «عقد جديد»، واكتب الأطراف والعقار والأجرة، وسيظهر عقدك هنا بعد أن توقّعه.</p>}
           </Card>
         </div>
-        <Card><CardTitle>كيف يعمل؟</CardTitle>
-          <ol className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">{["يُكتب العقد من نموذج: الأطراف، العقار، المدة، الأجرة، وبنود قياسية تختارها.", "يوقّع المؤجر بمفتاح ينشئه متصفحه (ECDSA P-256). المفتاح الخاص لا يغادر الجهاز.", "يصل الرابط للمستأجر، فيراجع العقد ويوقّع. الرابط النهائي يحمل العقد والتوقيعين.", "أي شخص يفتح الرابط أو يمسح الرمز فيرى إن كان العقد سليماً أم عُدّل."].map((x, i) => <li key={i} className="flex gap-3"><span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-[var(--fy-soft)] font-bold text-[var(--fy-text)]">{i + 1}</span><span className="leading-[1.9] text-muted-foreground">{x}</span></li>)}</ol>
-        </Card>
+        <Lifecycle />
         <Card><CardTitle>ما الذي لا يفعله؟</CardTitle>
           <ul className="mt-3 list-disc space-y-2 ps-5 leading-[1.9] text-muted-foreground"><li>لا يتحقق من هوية الطرفين. الأسماء وأرقام الهوية يكتبها الموقّع بنفسه.</li><li>ليس تسجيلاً رسمياً ولا توثيقاً لدى جهة، وصلاحيته القانونية في ليبيا لم نتحقق منها.</li><li>البنود القياسية نموذج عام وليست استشارة قانونية، راجع محامياً قبل الاعتماد عليها.</li></ul></Card>
       </div>
