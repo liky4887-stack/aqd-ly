@@ -132,6 +132,7 @@ export default function Land() {
       </section>
       <footer style={{ borderTop: "1.5px solid var(--ink)", padding: "26px 20px 40px", fontSize: 13, lineHeight: 1.95, color: "var(--mut)" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+            <p><a href="#about" style={{ color: "inherit" }}>عن المشروع</a> · <a href="#privacy" style={{ color: "inherit" }}>الخصوصية</a> · <a href="#terms" style={{ color: "inherit" }}>الشروط</a></p>
           <p style={{ margin: 0 }}>عقد نموذج أولي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
           <p style={{ margin: "6px 0 0" }}>أسلوب الصفحة مستلهم من فكرة المفكرة الورقية بكود أصلي. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، motion (MIT).</p>
         </div>

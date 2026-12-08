@@ -323,6 +323,7 @@ export default function App() {
               {parsed ? <ContractView key={C.toHash(parsed).slice(-20)} o={parsed} demo={demo} /> : view === "new" ? <NewView key="n" /> : view === "settings" ? <SettingsView key="s" dark={dark} setDark={setDark} accent={accent} setAccent={setAccent} /> : <><FirstRun k="aqd-fr" title="ثلاث خطوات للبدء" steps={["اكتب بيانات العقد: المؤجر والمستأجر والعقار والأجرة والمدة.", "وقّع كمؤجر، ثم أرسل الرابط للمستأجر ليوقّع من هاتفه.", "أي تعديل بعد التوقيع يُكشف فوراً عند فتح الرابط، دون خادم ودون حساب."]} /><HomeView key="h" parsed={parsed} /></>}
             </AnimatePresence>
             <footer className="mt-8 border-t border-[var(--cb-line)] px-1 pt-4 text-[13px] leading-[1.9] text-[var(--fy-faint)]">
+            <p><a href="#about" style={{ color: "inherit" }}>عن المشروع</a> · <a href="#privacy" style={{ color: "inherit" }}>الخصوصية</a> · <a href="#terms" style={{ color: "inherit" }}>الشروط</a></p>
               <p>عقد نموذج أولي مفتوح المصدر. لا يتم حفظ أي بيانات خارج جهازك.</p>
               <p>التصميم مبني على قطعة مجانية «Sales Analytics Dashboard» من Code and Chill (21st.dev)، بإعادة تخصيص كاملة. الخطوط: Readex Pro وعارف رقعة (OFL). المكتبات: qrcode-generator (MIT)، jsQR (Apache-2.0).</p>
             </footer>
